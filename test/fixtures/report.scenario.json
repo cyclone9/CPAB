@@ -40,7 +40,7 @@
    "settle": 600
   },
   {
-   "eval": "(() => { const g = (i) => document.getElementById(i); const text = g('report-text').textContent; return { button: getComputedStyle(g('report')).display !== 'none', panel: !g('report-panel').hidden, expanded: g('report').getAttribute('aria-expanded'), pauseShown: getComputedStyle(g('pause')).display !== 'none', kind: document.querySelector('input[name=\"report-kind\"]:checked')?.value ?? null, focus: document.activeElement.name || document.activeElement.id, firstLines: text.split('\\n').slice(0, 2), cpabLine: /^CPAB: CPAB 0\\.3\\.6, Chrome \\d+$/m.test(text), lines: text.split('\\n').slice(4), dir: g('report-text').dir, overflow: document.documentElement.scrollWidth > innerWidth }; })()",
+   "eval": "(() => { const g = (i) => document.getElementById(i); const text = g('report-text').textContent; return { button: getComputedStyle(g('report')).display !== 'none', panel: !g('report-panel').hidden, expanded: g('report').getAttribute('aria-expanded'), pauseShown: getComputedStyle(g('pause')).display !== 'none', kind: document.querySelector('input[name=\"report-kind\"]:checked')?.value ?? null, focus: document.activeElement.name || document.activeElement.id, firstLines: text.split('\\n').slice(0, 2), cpabLine: /^CPAB: CPAB \\d+\\.\\d+\\.\\d+, Chrome \\d+$/m.test(text), lines: text.split('\\n').slice(4), dir: g('report-text').dir, overflow: document.documentElement.scrollWidth > innerWidth }; })()",
    "label": "panel open: broken by default, preview with the host only",
    "equals": {
     "button": false,
@@ -334,7 +334,7 @@
    "settle": 400
   },
   {
-   "eval": "(() => { const lines = document.getElementById('report-text').textContent.split('\\n'); return [lines[0], lines[1], /^CPAB: CPAB 0\\.3\\.6, Chrome \\d+$/.test(lines[2]), lines.slice(3)]; })()",
+   "eval": "(() => { const lines = document.getElementById('report-text').textContent.split('\\n'); return [lines[0], lines[1], /^CPAB: CPAB \\d+\\.\\d+\\.\\d+, Chrome \\d+$/.test(lines[2]), lines.slice(3)]; })()",
    "label": "the wrong-warning preview names the list that warned",
    "equals": [
     "Title: Wrong warning: 0000a.net",

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { format, formatNumber, formatYears, t } from '../i18n/i18n.js';
-import { adultRunning, countBlocked, harmfulRunning, splitBlocked } from '../shared/blocking.js';
+import { adultRunning, countBlocked, harmfulRunning, splitBlocked, splitBlockedByList } from '../shared/blocking.js';
 import { BREACH_SOURCE, CPAB_LEAKS_FILE, DATALEAK_FILE, LEAKFA_FILE, breachNotice, cpabLeakNotice, findBreaches, leakfaNotice } from '../shared/dataleak.js';
 import { fillWithDomains, fillWithLatin, applyPage } from '../shared/page.js';
 import { addSite, findSiteEntry, siteFromUrl } from '../shared/domains.js';
 import { BLOCKED_PAGE, OWN_BLOCKED_LIST, readBlocked as readBlockedPage } from '../shared/harmful.js';
 import { MAX_SELECTORS_PER_SITE } from '../shared/hidden.js';
+import { normalizePage, pageKey, sortedHosts } from '../shared/pageblocked.js';
 import { REPORT_KINDS, browserLabel, buildReport } from '../shared/report.js';
 import { loadSettings, normalizeSettings, onSettingsChange, updateSettings } from '../shared/settings.js';
 import { UPDATE_KEY, newerVersion } from '../shared/updates.js';
@@ -32,13 +33,26 @@ async function readBlocked() {
   if (!site) return null;
   try {
     const { rulesMatchedInfo } = await chrome.declarativeNetRequest.getMatchedRules({ tabId: tab.id });
-    return { total: countBlocked(rulesMatchedInfo), groups: splitBlocked(rulesMatchedInfo) };
+    return { total: countBlocked(rulesMatchedInfo), groups: splitBlocked(rulesMatchedInfo), lists: splitBlockedByList(rulesMatchedInfo) };
   } catch {
     return null;
   }
 }
 
 const blocked = await readBlocked();
+
+// The list titles in the credits, from the package.
+let summaryLists = null;
+const readLists = () => (summaryLists ??= fetch('../rules/summary.json').then((response) => response.json()).then((summary) => summary.lists, () => []));
+
+// Blocked on this page: the per-list split, and the hosts the worker keeps in storage.session for this tab.
+// Only for a web page; an incognito window gets no host list, since nothing is recorded there.
+const webPage = Boolean(site) && /^https?:/.test(tab.url);
+const listTitles = webPage && blocked?.lists.length ? await readLists() : [];
+const hostsKey = webPage && !chrome.extension.inIncognitoContext ? pageKey(tab.id) : null;
+let pageHosts = hostsKey
+  ? await chrome.storage.session.get(hostsKey).then((stored) => normalizePage(stored[hostsKey]), () => normalizePage(null))
+  : null;
 
 // The files are in the package and read only while the switch is on. Nothing loads from a source's
 // site unless its link is pressed.
@@ -115,6 +129,49 @@ function renderBlocked(language) {
   }));
 }
 
+function listName(language, { ruleset, own }) {
+  if (own) return { text: t(language, own === 'blocked' ? 'sectionBlockedSites' : 'sectionMyRules') };
+  if (ruleset === 'cpab-own') return { text: t(language, 'creditsOwnTitle') };
+  return { text: listTitles.find((list) => list.ruleset === ruleset)?.title ?? ruleset, latin: true };
+}
+
+function countRow(name, language, count) {
+  const line = document.createElement('li');
+  const number = Object.assign(document.createElement('span'), { textContent: formatNumber(language, count) });
+  line.append(name, number);
+  return line;
+}
+
+const ltr = (text) => Object.assign(document.createElement('bdi'), { dir: 'ltr', textContent: text });
+
+function renderPageBlocked(language) {
+  const lists = blocked?.lists ?? [];
+  const hosts = pageHosts ? sortedHosts(pageHosts) : [];
+  const box = byId('page-blocked');
+  box.hidden = !webPage || (!lists.length && !hosts.length && !pageHosts?.more);
+  if (box.hidden) return;
+
+  byId('page-lists-part').hidden = !lists.length;
+  byId('page-lists').replaceChildren(...lists.map((list) => {
+    const { text, latin } = listName(language, list);
+    return countRow(latin ? ltr(text) : Object.assign(document.createElement('span'), { textContent: text }), language, list.count);
+  }));
+
+  byId('page-hosts-part').hidden = !pageHosts;
+  if (!pageHosts) return;
+  // A tag says the host is on one of the person's own lists, not which rule blocked it.
+  byId('page-hosts').replaceChildren(...hosts.map(({ host, count }) => {
+    const name = document.createElement('span');
+    name.append(ltr(host));
+    const own = findSiteEntry(host, settings.blockedSites) ? 'sectionBlockedSites' : findSiteEntry(host, settings.myRules) ? 'sectionMyRules' : null;
+    if (own) name.append(Object.assign(document.createElement('span'), { className: 'page-tag', textContent: `(${t(language, own)})` }));
+    return countRow(name, language, count);
+  }));
+  byId('page-hosts-more').hidden = !pageHosts.more;
+  byId('page-hosts-more').textContent = format(language, 'pageBlockedMore', { count: formatNumber(language, pageHosts.more) });
+  byId('page-hosts-none').hidden = hosts.length > 0 || pageHosts.more > 0;
+}
+
 // Report this site (F18, F34). Nothing leaves until Open: then the tab's address carries exactly the
 // previewed text. On the person's own blocked page the likelier report is a site to add, not a broken one.
 const report = { open: false, kind: tab?.url?.startsWith(chrome.runtime.getURL(BLOCKED_PAGE)) ? 'missed' : 'broken', lists: null };
@@ -149,6 +206,7 @@ function render() {
   byId('domain').textContent = site;
   renderNotice(language);
   renderBlocked(language);
+  renderPageBlocked(language);
   byId('pause').textContent = t(language, entry ? 'resume' : 'pause');
   // No pause reaches a person's own blocked sites, so the button would do nothing.
   byId('pause').hidden = blockedHere;
@@ -244,7 +302,7 @@ byId('reload').addEventListener('click', async () => {
 
 byId('report').addEventListener('click', async () => {
   // The titles in the credits, read from the package only when a report is wanted.
-  report.lists ??= await fetch('../rules/summary.json').then((response) => response.json()).then((summary) => summary.lists, () => []);
+  report.lists ??= await readLists();
   report.open = true;
   reportStatus(null);
   render();
@@ -294,6 +352,15 @@ byId('open-settings').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
   window.close();
 });
+
+// The worker writes this tab's hosts every two seconds or so, and clears them when the tab loads a page.
+if (hostsKey) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'session' || !(hostsKey in changes)) return;
+    pageHosts = normalizePage(changes[hostsKey].newValue);
+    render();
+  });
+}
 
 onSettingsChange((next) => {
   settings = next;

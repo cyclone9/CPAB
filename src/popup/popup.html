@@ -44,6 +44,20 @@
           <span id="blocked"></span>
         </p>
         <ul id="blocked-groups" class="count-groups" hidden></ul>
+        <details id="page-blocked" class="page-blocked" hidden>
+          <summary class="small" data-t="pageBlockedShow"></summary>
+          <div id="page-lists-part" class="page-part">
+            <p class="eyebrow" data-t="pageBlockedByList"></p>
+            <ul id="page-lists" class="count-groups"></ul>
+          </div>
+          <div id="page-hosts-part" class="page-part">
+            <p class="eyebrow" data-t="pageBlockedHosts"></p>
+            <ul id="page-hosts" class="count-groups page-hosts"></ul>
+            <p id="page-hosts-more" class="small muted"></p>
+            <p id="page-hosts-none" class="small muted" data-t="pageBlockedNone"></p>
+            <p class="page-note muted" data-t="pageBlockedNote"></p>
+          </div>
+        </details>
       </div>
 
       <button id="pause" class="button" type="button"></button>

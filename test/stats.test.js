@@ -118,6 +118,7 @@ function fakeChrome({ incognito = false, settings = {}, tabs = {} } = {}) {
   const listeners = { committed: [] };
   const on = (name) => ({ addListener: (listener) => { listeners[name] = listener; } });
   const local = new Map([['settings', settings]]);
+  const session = new Map();
   const changed = [];
   const chrome = {
     extension: { inIncognitoContext: incognito },
@@ -137,13 +138,22 @@ function fakeChrome({ incognito = false, settings = {}, tabs = {} } = {}) {
         },
         remove: async (key) => { local.delete(key); },
       },
+      session: {
+        get: async (keys) => Object.fromEntries([keys].flat().filter((key) => session.has(key)).map((key) => [key, structuredClone(session.get(key))])),
+        set: async (items) => {
+          for (const [key, value] of Object.entries(items)) session.set(key, structuredClone(value));
+        },
+        remove: async (key) => { session.delete(key); },
+      },
       onChanged: { addListener: (listener) => changed.push(listener) },
     },
   };
-  return { chrome, listeners, local };
+  return { chrome, listeners, local, session };
 }
 
-const blocked = (tabId, extra = {}) => ({ error: 'net::ERR_BLOCKED_BY_CLIENT', tabId, initiator: 'http://page.example', ...extra });
+const blocked = (tabId, extra = {}) => ({
+  error: 'net::ERR_BLOCKED_BY_CLIENT', tabId, initiator: 'http://page.example', url: 'https://ads.example/x.gif?user=7', ...extra,
+});
 const settle = (ms = 20) => new Promise((done) => setTimeout(done, ms));
 
 test('the worker counts CPAB\'s own blocks per day, with sites only while Top 5 is on', async () => {
@@ -169,13 +179,19 @@ test('the worker counts CPAB\'s own blocks per day, with sites only while Top 5 
   await settle(2200);
   const key = dayKey(new Date());
   assert.deepEqual(fake.local.get('stats'), { days: { [key]: { blocked: 2 } } }, 'one block and one warning, no site');
+  assert.deepEqual([...fake.session], [['pageBlocked:3', { hosts: { 'ads.example': 1 }, more: 0 }]], 'the page keeps the host, not the paused or unknown tab');
 
   await fake.chrome.storage.local.set({ settings: { pausedSites: ['paused.example'], statsTopSites: true } });
   pages.listener({ tabId: 3, frameId: 0, url: 'https://shop.example/', documentLifecycle: 'active' });
+  await settle();
+  assert.equal(fake.session.size, 0, 'a new page starts an empty list');
   pages.listener({ tabId: 3, frameId: 0, url: 'https://prerendered.example/', documentLifecycle: 'prerender' });
-  for (let index = 0; index < 50; index += 1) fake.listeners.error(blocked(3));
+  pages.listener({ tabId: 3, frameId: 2, url: 'https://frame.example/', documentLifecycle: 'active' });
+  for (let index = 0; index < 49; index += 1) fake.listeners.error(blocked(3));
+  fake.listeners.error(blocked(3, { url: `https://${'a'.repeat(260)}.example/` }));
   await settle();
   assert.deepEqual(fake.local.get('stats'), { days: { [key]: { blocked: 52, sites: { 'shop.example': 50 } } } }, 'fifty events write at once');
+  assert.deepEqual(fake.session.get('pageBlocked:3'), { hosts: { 'ads.example': 49 }, more: 1 }, 'a prerender or a frame keeps the list');
 
   await fake.chrome.storage.local.set({ settings: { pausedSites: ['paused.example'], statsTopSites: false } });
   await settle();
@@ -188,6 +204,11 @@ test('the worker counts CPAB\'s own blocks per day, with sites only while Top 5 
   warnings.listener({ frameId: 0, transitionType: 'link', transitionQualifiers: ['server_redirect'] });
   await settle(2200);
   assert.deepEqual(fake.local.get('stats'), { days: { [key]: { blocked: 52 } } }, 'nothing counts with blocking or daily totals off');
+  assert.deepEqual(fake.session.get('pageBlocked:3'), { hosts: { 'ads.example': 50 }, more: 1 }, 'the page list follows the master switch, not daily totals');
+  assert.ok(![...fake.local.keys()].some((name) => JSON.stringify(fake.local.get(name)).includes('ads.example')), 'no host on disk');
+  fake.listeners.removed(3);
+  await settle();
+  assert.equal(fake.session.size, 0, 'closing the tab drops its list');
 
   const ask = (message, sender) => new Promise((done) => {
     if (!fake.listeners.message(message, sender, done)) done('ignored');

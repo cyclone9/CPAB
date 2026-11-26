@@ -15,8 +15,9 @@ html { scroll-behavior: smooth; scroll-padding-block-start: 1.5rem; }
 .nav { display: grid; gap: 0.125rem; margin-block-start: 1rem; }
 
 /* Settings search: while it has a query, its results take the nav's place. */
-.settings-search { margin-block-start: 1.5rem; }
-.settings-search .field { inline-size: 100%; min-block-size: 2.25rem; font-size: 0.875rem; }
+/* Same span as the nav links (which start 0.75rem early), so its text lines up with theirs. */
+.settings-search { margin-block-start: 1.5rem; margin-inline-start: -0.75rem; inline-size: calc(100% + 0.75rem); }
+.settings-search .field { inline-size: 100%; min-block-size: 2.25rem; padding-inline: calc(0.75rem - 1px); font-size: 0.875rem; }
 .settings-search .field:placeholder-shown { direction: inherit; }
 .settings-search-status:empty { display: none; }
 .settings-search-status { margin-block-start: 0.5rem; }
@@ -369,6 +370,7 @@ label.row-list.is-later:hover { background: transparent; }
     white-space: nowrap;
   }
   .nav a { margin-inline-start: 0; }
+  .settings-search { margin-inline-start: 0; inline-size: auto; }
 }
 
 @media (max-width: 30rem) {

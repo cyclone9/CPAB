@@ -1,0 +1,260 @@
+{
+ "chromeArgs": [
+  "--host-resolver-rules=MAP * 127.0.0.1:8733",
+  "--disable-site-isolation-trials",
+  "--disable-features=HttpsFirstBalancedModeAutoEnable,HttpsFirstModeIncognito,HttpsUpgrades"
+ ],
+ "steps": [
+  {
+   "wait": 2500
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif&image=http%3A%2F%2Fhotjar.com%2Ftrackers-probe.gif",
+   "settle": 1500
+  },
+  {
+   "expectBlocked": "ads-probe"
+  },
+  {
+   "expectBlocked": "trackers-probe"
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "the tab keeps the two blocked hosts and a count for each",
+   "equals": [
+    {
+     "hosts": {
+      "adnxs.com": 1,
+      "hotjar.com": 1
+     },
+     "more": 0
+    }
+   ]
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.values(s).some(v=>JSON.stringify(v).includes('page.fixtures')))",
+   "label": "the tab's own site is not kept",
+   "equals": false
+  },
+  {
+   "sw": "chrome.storage.local.get(null).then(s=>/adnxs|hotjar|005149/.test(JSON.stringify(s)))",
+   "label": "no blocked host reaches storage.local",
+   "equals": false
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif&image=http%3A%2F%2Fhotjar.com%2Ftrackers-probe.gif",
+   "settle": 1500
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "loading the page again starts a new list",
+   "equals": [
+    {
+     "hosts": {
+      "adnxs.com": 1,
+      "hotjar.com": 1
+     },
+     "more": 0
+    }
+   ]
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html",
+   "settle": 1200
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "a page with nothing blocked has no list",
+   "equals": []
+  },
+  {
+   "sw": "chrome.tabs.create({url:\"http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif&image=http%3A%2F%2Fhotjar.com%2Ftrackers-probe.gif\",active:false}).then(t=>(globalThis.probeTab=t.id,'opened'))",
+   "label": "a second tab"
+  },
+  {
+   "wait": 4000
+  },
+  {
+   "sw": "chrome.storage.session.get('pageBlocked:'+globalThis.probeTab).then(s=>s['pageBlocked:'+globalThis.probeTab]??null)",
+   "label": "the second tab has its own list",
+   "equals": {
+    "hosts": {
+     "adnxs.com": 1,
+     "hotjar.com": 1
+    },
+    "more": 0
+   }
+  },
+  {
+   "sw": "chrome.tabs.remove(globalThis.probeTab).then(()=>new Promise(r=>setTimeout(r,500))).then(()=>chrome.storage.session.get(null)).then(s=>Object.keys(s).filter(k=>k.startsWith('pageBlocked:')).length)",
+   "label": "closing the tab drops its list",
+   "equals": 0
+  },
+  {
+   "sw": "chrome.storage.local.get('settings').then(({settings})=>chrome.storage.local.set({settings:{...settings,master:false}})).then(()=>'set')",
+   "label": "master switch off"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif&image=http%3A%2F%2Fhotjar.com%2Ftrackers-probe.gif",
+   "settle": 1500
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "with the master switch off nothing is kept",
+   "equals": []
+  },
+  {
+   "sw": "chrome.storage.local.get('settings').then(({settings})=>chrome.storage.local.set({settings:{...settings,master:true,pausedSites:['page.fixtures.localhost']}})).then(()=>'set')",
+   "label": "master on, the site paused"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif&image=http%3A%2F%2Fhotjar.com%2Ftrackers-probe.gif",
+   "settle": 1500
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "on a paused site nothing is kept",
+   "equals": []
+  },
+  {
+   "sw": "chrome.storage.local.get('settings').then(({settings})=>chrome.storage.local.set({settings:{...settings,pausedSites:[],statsDaily:false}})).then(()=>'set').then(()=>chrome.storage.local.remove('stats')).then(()=>'set')",
+   "label": "daily totals off, statistics cleared"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif&image=http%3A%2F%2Fhotjar.com%2Ftrackers-probe.gif",
+   "settle": 1500
+  },
+  {
+   "expectBlocked": "ads-probe"
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "the list does not follow the Statistics switches",
+   "equals": [
+    {
+     "hosts": {
+      "adnxs.com": 1,
+      "hotjar.com": 1
+     },
+     "more": 0
+    }
+   ]
+  },
+  {
+   "sw": "chrome.storage.local.get('stats').then(s=>s.stats??null)",
+   "label": "with daily totals off nothing is written to disk",
+   "equals": null
+  },
+  {
+   "sw": "chrome.storage.local.get('settings').then(({settings})=>chrome.storage.local.set({settings:{...settings,statsDaily:true,groups:{...settings.groups,adult:true},lists:{...settings.lists,'adult-hagezi-nsfw':true}}})).then(()=>'set')",
+   "label": "Adult sites on"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2F005149.cn%2Fadult-probe.gif&image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif",
+   "settle": 1500
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "an image from an adult host is not a block, so it is not listed",
+   "equals": [
+    {
+     "hosts": {
+      "adnxs.com": 1
+     },
+     "more": 0
+    }
+   ]
+  },
+  {
+   "open": "http://005149.cn/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif",
+   "settle": 1500
+  },
+  {
+   "eval": "location.pathname",
+   "label": "the adult host opens the blocked page",
+   "equals": "/blocked/blocked.html"
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>/005149/.test(JSON.stringify(s)))",
+   "label": "an Adult sites hit never appears",
+   "equals": false
+  },
+  {
+   "sw": "chrome.storage.local.get(null).then(s=>/adnxs|hotjar|005149/.test(JSON.stringify(s)))",
+   "label": "still no blocked host on disk",
+   "equals": false
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html",
+   "settle": 800
+  },
+  {
+   "allowIncognito": true
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "incognito": true
+  },
+  {
+   "open": "http://page.fixtures.localhost:8733/probe.html?image=http%3A%2F%2Fadnxs.com%2Fads-probe.gif&image=http%3A%2F%2Fhotjar.com%2Ftrackers-probe.gif",
+   "settle": 1500
+  },
+  {
+   "expectBlocked": "ads-probe"
+  },
+  {
+   "wait": 2600
+  },
+  {
+   "sw": "chrome.extension.inIncognitoContext",
+   "label": "the incognito worker",
+   "equals": true
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "label": "an incognito tab keeps no list",
+   "equals": []
+  },
+  {
+   "sw": "chrome.storage.session.get(null).then(s=>Object.entries(s).filter(([k])=>k.startsWith('pageBlocked:')).map(([,v])=>v))",
+   "regular": true,
+   "label": "nor does the regular worker for it",
+   "equals": []
+  }
+ ]
+}

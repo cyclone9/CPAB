@@ -13,13 +13,16 @@ import {
   HOST_OF_ADDRESS,
   BLOCK_GROUPS,
   EXCEPTIONS_RULE_ID,
+  MY_RULES_RULE_ID,
   PAUSED_RULE_ID,
   allowedDomains,
   allowedRules,
   blockedRules,
   countBlocked,
+  dynamicRuleId,
   pausedRules,
   splitBlocked,
+  splitBlockedByList,
   wantedRulesets,
 } from '../src/shared/blocking.js';
 import { STRINGS } from '../src/i18n/strings.js';
@@ -251,4 +254,30 @@ test('only the Iran list may be missing, and its record avoids the name git-guar
   const record = LISTS.find(({ ruleset }) => ruleset === 'iran');
   assert.ok(!record.metaFile.toLowerCase().includes(record.name));
   for (const list of LISTS) assert.equal(Object.keys(list.admission.checks).length, 7);
+});
+
+test('the split by list leaves out Adult sites and allow rules, and keeps Blocked sites apart from My rules', () => {
+  const match = (rulesetId, ruleId) => ({ rule: { rulesetId, ruleId } });
+  assert.deepEqual(splitBlockedByList([
+    match('trackers', 7),
+    match('ads', 1),
+    match('ads', 2),
+    match('_dynamic', dynamicRuleId('ads', 3)),
+    match('ads', ALLOW_RULE_ID_BASE + 1),
+    match('adult-hagezi-nsfw', 1),
+    match('_dynamic', dynamicRuleId('adult-hagezi-nsfw', 1)),
+    match('harmful-badware', 1),
+    match('_dynamic', BLOCKED_RULE_ID),
+    match('_dynamic', MY_RULES_RULE_ID),
+    match('_dynamic', MY_RULES_RULE_ID),
+    match('_dynamic', PAUSED_RULE_ID),
+    match('_dynamic', ALLOWED_RULE_ID),
+  ]), [
+    { ruleset: 'ads', own: null, count: 3 },
+    { ruleset: '_dynamic', own: 'myRules', count: 2 },
+    { ruleset: 'trackers', own: null, count: 1 },
+    { ruleset: 'harmful-badware', own: null, count: 1 },
+    { ruleset: '_dynamic', own: 'blocked', count: 1 },
+  ]);
+  assert.deepEqual(splitBlockedByList([match('adult-hagezi-nsfw', 1)]), []);
 });

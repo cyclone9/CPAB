@@ -6,6 +6,16 @@ const SHOWN_VERSIONS = 3;
 
 export const CHANGELOG = Object.freeze([
   {
+    version: '0.4.3',
+    date: '2026-11-26',
+    en: [
+      'The popup has Details under the blocked count: how many items each list blocked on this page, and the addresses blocked in this browser with a count for each. The addresses stay in memory for that tab only, and go when it opens another page or closes. Nothing is kept in an incognito window.',
+    ],
+    fa: [
+      'پنجرهٔ تبلیغ‌شکن زیر شمار موارد مسدودشده بخش «جزئیات» را دارد: هر فهرست چند مورد را در این صفحه مسدود کرده و کدام نشانی‌ها در این مرورگر مسدود شده‌اند، با شمار هر کدام. نشانی‌ها فقط برای همان زبانه در حافظه می‌مانند و وقتی صفحهٔ دیگری باز شود یا زبانه بسته شود از بین می‌روند. در پنجرهٔ ناشناس چیزی نگه داشته نمی‌شود.',
+    ],
+  },
+  {
     version: '0.4.2',
     date: '2026-11-26',
     en: [

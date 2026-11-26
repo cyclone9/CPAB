@@ -804,8 +804,9 @@
    }
   },
   {
-   "sw": "chrome.storage.session.get(null).then(s=>Object.keys(s).length)",
-   "label": "no watch left behind"
+   "sw": "chrome.storage.session.get(null).then(s=>Object.keys(s).filter(k=>k.startsWith('popupWatch:')).length)",
+   "label": "no watch left behind",
+   "equals": 0
   }
  ]
 }

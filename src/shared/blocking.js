@@ -171,7 +171,8 @@ function matchedList({ rulesetId, ruleId }) {
   if (rulesetId !== DYNAMIC_RULESET) return { ruleset: rulesetId, block: ruleId <= ALLOW_RULE_ID_BASE };
   const list = dynamicRuleList(ruleId);
   if (list) return { ruleset: list.ruleset, block: !list.allow };
-  return { ruleset: DYNAMIC_RULESET, block: ruleId === BLOCKED_RULE_ID || ruleId === MY_RULES_RULE_ID };
+  const own = ruleId === BLOCKED_RULE_ID ? 'blocked' : ruleId === MY_RULES_RULE_ID ? 'myRules' : null;
+  return { ruleset: DYNAMIC_RULESET, block: Boolean(own), own };
 }
 
 // getMatchedRules also reports allow rules and the pause rule, which block nothing. Adult sites never
@@ -190,4 +191,17 @@ export function splitBlocked(matches, groups = BLOCK_GROUPS) {
   return groups
     .map(({ label, rulesets }) => ({ label, count: blocked.filter(({ ruleset }) => rulesets.includes(ruleset)).length }))
     .filter(({ count }) => count > 0);
+}
+
+// One { ruleset, own, count } per list that blocked something, largest first. The person's Blocked sites
+// and My rules share the dynamic ruleset, so `own` ('blocked' or 'myRules') tells them apart.
+export function splitBlockedByList(matches) {
+  const lists = new Map();
+  for (const { ruleset, own = null } of blockMatches(matches)) {
+    const key = own ?? ruleset;
+    const entry = lists.get(key) ?? { ruleset, own, count: 0 };
+    entry.count += 1;
+    lists.set(key, entry);
+  }
+  return [...lists.values()].sort((a, b) => b.count - a.count);
 }
