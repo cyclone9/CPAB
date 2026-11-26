@@ -10,12 +10,12 @@ export const CHANGELOG = Object.freeze([
     date: '2026-11-26',
     en: [
       'Settings has a My rules section: type or paste your own rules, one per line, in the form filter lists use, to block what pages load from an address, never block an address, or hide something on a site. A line CPAB can\'t use is listed with its number and the reason, and nothing is saved until every line is right.',
-      'Export saves My rules, Paused sites, Blocked sites, Allowed addresses and Hidden elements to a file on your device, and Import adds a file\'s lists to yours after showing what it adds. Nothing is removed, and nothing leaves your device.',
+      'Export saves My rules, Paused sites, Blocked sites, Allowed addresses and Hidden parts to a file on your device, and Import adds a file\'s lists to yours after showing what it adds. Nothing is removed, and nothing leaves your device.',
       'Settings has a search box above its sections. Type part of a setting\'s name or description to see where it is, then press Enter or pick a result to go straight to it. Esc clears the search.',
     ],
     fa: [
-      'تنظیمات بخش تازهٔ «قاعده‌های من» را دارد: قاعده‌های خودتان را هر کدام در یک خط، به همان شکلی که فهرست‌های تبلیغ می‌نویسند، بنویسید یا بچسبانید: برای مسدود کردن آنچه صفحه‌ها از یک نشانی بار می‌کنند، مسدود نکردن هرگز یک نشانی، یا پنهان کردن چیزی در یک سایت. خطی که تبلیغ‌شکن نمی‌تواند از آن استفاده کند با شماره و دلیلش نشان داده می‌شود و تا همهٔ خط‌ها درست نباشند چیزی ذخیره نمی‌شود.',
-      '«خروجی» قاعده‌های من، سایت‌های متوقف‌شده، سایت‌های مسدودشده، نشانی‌های مجاز و بخش‌های پنهان‌شده را در فایلی روی دستگاه شما ذخیره می‌کند و «ورود» پس از نشان دادن آنچه اضافه می‌شود، فهرست‌های یک فایل را به فهرست‌های شما اضافه می‌کند. چیزی حذف نمی‌شود و چیزی از دستگاه شما بیرون نمی‌رود.',
+      'تنظیمات بخش تازهٔ «قانون‌های من» را دارد. قانون‌های خودتان را هر کدام در یک خط، به همان شکلی که فهرست‌های تبلیغ می‌نویسند، بنویسید یا بچسبانید تا آنچه صفحه‌ها از یک نشانی بار می‌کنند مسدود شود، یک نشانی هرگز مسدود نشود یا چیزی در یک سایت پنهان شود. خطی که تبلیغ‌شکن نمی‌تواند از آن استفاده کند با شماره و دلیلش نشان داده می‌شود و تا همهٔ خط‌ها درست نباشند چیزی ذخیره نمی‌شود.',
+      '«خروجی گرفتن» قانون‌های من، سایت‌های متوقف‌شده، سایت‌های مسدودشده، نشانی‌های مجاز و موارد پنهان‌شده را در فایلی روی دستگاه شما ذخیره می‌کند و «وارد کردن» پس از نشان دادن آنچه اضافه می‌شود، فهرست‌های یک فایل را به فهرست‌های شما اضافه می‌کند. چیزی حذف نمی‌شود و چیزی از دستگاه شما بیرون نمی‌رود.',
       'تنظیمات بالای بخش‌هایش جعبهٔ جست‌وجو دارد. بخشی از نام یا توضیح یک تنظیم را بنویسید تا ببینید کجاست، بعد Enter را بزنید یا یکی از نتیجه‌ها را انتخاب کنید تا مستقیم به آن بروید. Esc جست‌وجو را پاک می‌کند.',
     ],
   },
@@ -23,12 +23,12 @@ export const CHANGELOG = Object.freeze([
     version: '0.4.0',
     date: '2026-11-26',
     en: [
-      'The popup has a Hide an element button. Click a part of the page, check what it matches, and press Hide: it goes at once and stays hidden on that site. Bigger takes in the part around it, and Esc cancels.',
-      'Settings has a Hidden elements section that lists what you hid, by site, with Remove. Hidden elements stay on your device, and pausing a site or turning off ad blocking shows them again.',
+      'The popup has a Hide part of the page button. Click a part of the page, check what it matches, and press Hide: it goes at once and stays hidden on that site. Bigger takes in the part around it, and Esc cancels.',
+      'Settings has a Hidden parts section that lists what you hid, by site, with Remove. Hidden parts stay on your device, and pausing a site or turning off ad blocking shows them again.',
     ],
     fa: [
-      'پنجرهٔ کوچک افزونه دکمهٔ «پنهان کردن بخشی از صفحه» را دارد. روی بخشی از صفحه کلیک کنید، ببینید با چه چیزهایی جور است و «پنهان کردن» را بزنید: همان لحظه می‌رود و در آن سایت پنهان می‌ماند. «بزرگ‌تر» بخش دور آن را هم می‌گیرد و Esc کار را لغو می‌کند.',
-      'تنظیمات بخش تازهٔ «بخش‌های پنهان‌شده» را دارد که آنچه پنهان کرده‌اید را به تفکیک سایت با دکمهٔ «حذف» نشان می‌دهد. این بخش‌ها روی همین دستگاه می‌مانند و با توقف در یک سایت یا خاموش کردن مسدود کردن تبلیغ دوباره دیده می‌شوند.',
+      'پنجرهٔ کوچک افزونه دکمهٔ «پنهان کردن بخشی از صفحه» را دارد. روی بخشی از صفحه کلیک کنید، ببینید با چه مواردی جور است و «پنهان کردن» را بزنید: همان لحظه می‌رود و در آن سایت پنهان می‌ماند. «بزرگ‌تر» بخش دور آن را هم می‌گیرد و Esc کار را لغو می‌کند.',
+      'تنظیمات بخش تازهٔ «موارد پنهان‌شده» را دارد که آنچه پنهان کرده‌اید را به تفکیک سایت با دکمهٔ «حذف» نشان می‌دهد. این بخش‌ها روی همین دستگاه می‌مانند و اگر در یک سایت توقف کنید یا مسدودسازی تبلیغ را خاموش کنید، دوباره دیده می‌شوند.',
     ],
   },
   {
