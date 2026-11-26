@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CPAB YouTube skip fixture</title>
+<style>
+  .player { position: relative; width: 640px; height: 360px; background: black; }
+  .ad-skip { position: absolute; right: 0; bottom: 40px; }
+</style>
+</head>
+<body>
+<!-- A player shaped like YouTube's, written from what a person sees, not from YouTube's code. The first ad's
+     Skip button shows after a delay; a second ad later uses the other button form. Each press ends that
+     ad, as YouTube does. Buttons outside the player look the same and must never be pressed. -->
+<div id="movie_player" class="html5-video-player player">
+  <video></video>
+  <div class="ad-skip">
+    <button id="first" class="ytp-skip-ad-button" style="display: none">Skip</button>
+  </div>
+  <div class="ad-skip">
+    <span id="skip-button:2" style="display: none"><button id="second" class="ytp-ad-skip-button-modern">Skip</button></span>
+  </div>
+  <button id="disabled" class="ytp-ad-skip-button" disabled>Skip</button>
+</div>
+<button id="outside" class="ytp-skip-ad-button">Skip</button>
+<span id="skip-button:outside"><button id="outside-id">Skip</button></span>
+<script>
+  var results = { first: 0, second: 0, disabled: 0, outside: 0, outsideId: 0 };
+  var press = function (id, key, hide) {
+    document.getElementById(id).addEventListener('click', function () {
+      results[key] += 1;
+      if (hide) hide.style.display = 'none';
+    });
+  };
+  press('first', 'first', document.getElementById('first'));
+  press('second', 'second', document.getElementById('skip-button:2'));
+  press('disabled', 'disabled');
+  press('outside', 'outside');
+  press('outside-id', 'outsideId');
+  // ?delay=<ms> holds the first ad's button back longer, for a check that changes a switch first.
+  var delay = Number(new URLSearchParams(location.search).get('delay')) || 600;
+  setTimeout(function () { document.getElementById('first').style.display = ''; }, delay);
+  setTimeout(function () { document.getElementById('skip-button:2').style.display = ''; }, delay + 1000);
+</script>
+</body>
+</html>

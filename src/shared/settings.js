@@ -42,6 +42,8 @@ export const DEFAULTS = Object.freeze({
   statsTopSites: false,
   // Daily list updates (F22, F23; PRD D8): on, and disclosed on the first-run page.
   updates: true,
+  // Skip YouTube ads (F37): presses YouTube's Skip button, follows the master switch and site pause.
+  youtubeSkip: true,
   language: 'auto',
   theme: 'dark',
   badge: true,
@@ -90,6 +92,7 @@ export function normalizeSettings(stored) {
     statsDaily: flag(value.statsDaily, DEFAULTS.statsDaily),
     statsTopSites: flag(value.statsTopSites, DEFAULTS.statsTopSites),
     updates: flag(value.updates, DEFAULTS.updates),
+    youtubeSkip: flag(value.youtubeSkip, DEFAULTS.youtubeSkip),
     language: LANGUAGES.includes(value.language) ? value.language : DEFAULTS.language,
     theme: THEMES.includes(value.theme) ? value.theme : DEFAULTS.theme,
     badge: flag(value.badge, DEFAULTS.badge),

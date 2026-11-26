@@ -67,7 +67,9 @@ test('tokens.css is the same bytes as the extension\'s copy', () => {
 test('the pages avoid the forms the naming and wording rules forbid', () => {
   for (const path of PATHS) {
     const html = read(path);
-    assert.ok(!/adblock|\babp\b|youtube|یوتیوب|vpn|فیلتر/i.test(html), path);
+    assert.ok(!/adblock|\babp\b|vpn|فیلتر/i.test(html), path);
+    // From 0.5.2 the pages may say CPAB skips YouTube ads, never that it blocks them.
+    assert.ok(!/block(s|ing)? (all )?youtube|مسدود (کردن|کردنِ) تبلیغ‌های یوتیوب|تبلیغ‌های یوتیوب را مسدود (می‌کند|کند)/i.test(html), path);
   }
 });
 

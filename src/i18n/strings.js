@@ -93,6 +93,9 @@ export const STRINGS = {
     listPopupsAdguardDesc: 'Pop-ups, overlays and newsletter or notification prompts inside pages.',
     groupWidgets: 'Widgets',
     groupWidgetsDesc: 'Chat bubbles, social media and share buttons, and other widgets inside pages.',
+    youtubeHeading: 'YouTube',
+    youtubeSkip: 'Skip YouTube ads',
+    youtubeSkipDesc: 'Presses YouTube\'s Skip button as soon as YouTube shows it. CPAB skips YouTube ads and doesn\'t block them, so ads without a Skip button still play.',
     listWidgetsAdguardDesc: 'Live chat and support bubbles, and other third-party widgets inside pages.',
     listFanboySocialDesc: 'Social media buttons, share bars and embedded feeds.',
 
@@ -423,6 +426,9 @@ export const STRINGS = {
     listPopupsAdguardDesc: 'پاپ‌آپ‌ها، لایه‌های روی صفحه و درخواست‌های خبرنامه یا اعلان درون صفحه‌ها.',
     groupWidgets: 'کادرهای مزاحم',
     groupWidgetsDesc: 'حباب‌های گفت‌وگو، دکمه‌های شبکه‌های اجتماعی و اشتراک‌گذاری، و دیگر کادرهای درون صفحه.',
+    youtubeHeading: 'یوتیوب',
+    youtubeSkip: 'رد کردن تبلیغ‌های یوتیوب',
+    youtubeSkipDesc: 'به محض اینکه یوتیوب دکمهٔ «رد کردن» را نشان دهد، آن را می‌زند. تبلیغ‌شکن تبلیغ‌های یوتیوب را رد می‌کند و مسدودشان نمی‌کند، پس تبلیغ‌هایی که دکمهٔ «رد کردن» ندارند همچنان پخش می‌شوند.',
     listWidgetsAdguardDesc: 'حباب‌های گفت‌وگو و پشتیبانی آنلاین، و دیگر کادرهای بیرونی درون صفحه‌ها.',
     listFanboySocialDesc: 'دکمه‌های شبکه‌های اجتماعی، نوارهای اشتراک‌گذاری و محتوای جاسازی‌شدهٔ این شبکه‌ها.',
 

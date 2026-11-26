@@ -6,6 +6,16 @@ const SHOWN_VERSIONS = 3;
 
 export const CHANGELOG = Object.freeze([
   {
+    version: '0.5.2',
+    date: '2026-11-26',
+    en: [
+      'Skip YouTube ads, under Blocking in Settings and on by default, presses YouTube\'s Skip button as soon as YouTube shows it. It skips ads and doesn\'t block them, so ads without a Skip button still play. The main switch and pausing youtube.com turn it off too.',
+    ],
+    fa: [
+      'گزینهٔ «رد کردن تبلیغ‌های یوتیوب» در بخش «مسدود کردن» تنظیمات، که به‌طور پیش‌فرض روشن است، به محض اینکه یوتیوب دکمهٔ «رد کردن» را نشان دهد آن را می‌زند. این گزینه تبلیغ‌ها را رد می‌کند و مسدودشان نمی‌کند، پس تبلیغ‌هایی که دکمهٔ «رد کردن» ندارند همچنان پخش می‌شوند. کلید اصلی و توقف در youtube.com هم آن را خاموش می‌کنند.',
+    ],
+  },
+  {
     version: '0.5.1',
     date: '2026-11-26',
     en: [

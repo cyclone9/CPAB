@@ -626,6 +626,7 @@ function render() {
   byId('master').checked = settings.master;
   byId('master-note').hidden = settings.master;
   byId('badge').checked = settings.badge;
+  byId('youtube-skip').checked = settings.youtubeSkip;
   byId('recommended-exceptions').checked = settings.recommendedExceptions;
   for (const toggle of document.querySelectorAll('[data-group]')) {
     toggle.checked = settings.groups[toggle.dataset.group];
@@ -666,6 +667,7 @@ byId('master').addEventListener('change', (event) => save({ master: event.target
 byId('badge').addEventListener('change', (event) => save({ badge: event.target.checked }));
 byId('recommended-exceptions').addEventListener('change', (event) => save({ recommendedExceptions: event.target.checked }));
 byId('dataleak').addEventListener('change', (event) => save({ dataLeak: event.target.checked }));
+byId('youtube-skip').addEventListener('change', (event) => save({ youtubeSkip: event.target.checked }));
 byId('stats-daily').addEventListener('change', (event) => save({ statsDaily: event.target.checked }));
 byId('stats-top').addEventListener('change', (event) => save({ statsTopSites: event.target.checked }));
 byId('updates-daily').addEventListener('change', (event) => save({ updates: event.target.checked }));
