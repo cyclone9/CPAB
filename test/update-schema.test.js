@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIMITS, checkFile, checkTotals, checkVersion } from '../src/shared/update-schema.js';
+import { KINDS, LIMITS, checkFile, checkTotals, checkVersion } from '../src/shared/update-schema.js';
 
 const block = { id: 1, priority: 1, action: { type: 'block' }, condition: { requestDomains: ['ads.example.com'], excludedResourceTypes: ['main_frame'] } };
 const allow = { id: 1000001, priority: 2, action: { type: 'allow' }, condition: { urlFilter: '||cdn.example.com/ad.js', initiatorDomains: ['example.org'], resourceTypes: ['script'] } };
@@ -150,6 +150,13 @@ test('version.json', () => {
   assert.match(list({ files: { rules: { ...file('lists/a.json'), sha256: 'x' } } }), /invalid rules file/);
   assert.match(changed({ lists: { ads: version.lists.ads, other: version.lists.ads } }), /share a path/);
   assert.match(problemsOf(checkVersion(' '.repeat(LIMITS.versionBytes + 1))), /over/);
+});
+
+test('an update never carries scriptlets', () => {
+  assert.ok(!KINDS.includes('scriptlets'));
+  assert.match(problemsOf(checkFile('scriptlets', JSON.stringify({ 'site.ir': [['set-constant', 'adsOn', 'true']] }))), /unknown kind scriptlets/);
+  const files = { ...version.lists.ads.files, scriptlets: file('lists/ads-easylist.scriptlets.json') };
+  assert.match(problemsOf(checkVersion(JSON.stringify({ ...version, lists: { ...version.lists, ads: { ...version.lists.ads, files } } }))), /unknown kind scriptlets/);
 });
 
 test('rule domains follow the converter: underscores and suffixes pass, over-long labels do not', async () => {

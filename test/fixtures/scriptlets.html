@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'nonce-scriptlets'; require-trusted-types-for 'script'">
+<title>CPAB scriptlets fixture</title>
+<script nonce="scriptlets">
+  // The page's first script. Each check records what the page sees, so with no scriptlet rule for this
+  // host every value is the page's own: adsOn false, the probe read, the warning timer, loop and
+  // listener all run. A build with rules for the host turns those around and leaves the others alone.
+  var results = { top: self === top };
+  var adsOn = false;
+  results.adsOn = adsOn;
+  try {
+    results.probe = typeof adBlockProbe;
+    results.aborted = false;
+  } catch (error) {
+    results.aborted = error instanceof ReferenceError;
+  }
+  setTimeout(function showBlockerWarning() { results.warned = true; }, 0);
+  setTimeout(function otherTimer() { results.otherTimer = true; }, 0);
+  var loop = setInterval(function adCheckLoop() { results.looped = true; clearInterval(loop); }, 10);
+  var fine = setInterval(function fineLoop() { results.fineLoop = true; clearInterval(fine); }, 10);
+  addEventListener('load', function detectAdBlock() { results.detected = true; });
+  addEventListener('load', function otherLoad() { results.otherLoad = true; });
+  results.leftover = Object.getOwnPropertyNames(self).filter(function (name) { return /cpab/i.test(name); });
+</script>
+</head>
+<body>
+<p>CPAB scriptlets fixture</p>
+<script nonce="scriptlets">
+  // An empty frame the page reads in the same task, and a frame of the same site.
+  if (results.top) {
+    var blank = document.createElement('iframe');
+    document.body.appendChild(blank);
+    results.blankWrapped = !String(blank.contentWindow.setTimeout).includes('[native code]');
+    blank.contentWindow.adsOn = false;
+    results.blankAdsOn = blank.contentWindow.adsOn;
+    var site = document.createElement('iframe');
+    site.onload = function () { results.frame = site.contentWindow.results; };
+    site.src = 'scriptlets.html?frame';
+    document.body.appendChild(site);
+  }
+</script>
+</body>
+</html>

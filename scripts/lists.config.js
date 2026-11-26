@@ -137,6 +137,8 @@ export const LISTS = [
     required: true,
     listed: false,
     ownFormat: true,
+    // The one list whose scriptlet rules run: CPAB's own scriptlets, on the sites it names.
+    scriptlets: true,
     title: 'CPAB\'s own rules',
     homepage: 'https://cyclone9.dev/cpab',
     attribution: 'CPAB, written by hand',

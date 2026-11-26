@@ -18,6 +18,7 @@ import {
 } from '../shared/blocking.js';
 import { CSS_INDEX, SEED_KEY, scriptChanges, scriptList, seedEntries, siteKey, staleKeys, wantedScripts } from '../shared/css.js';
 import { ownBlockedRedirect } from '../shared/harmful.js';
+import { wantedScriptlets } from '../shared/scriptlets.js';
 import { loadSettings, onSettingsChange, saveRulesetProblems, updateSettings } from '../shared/settings.js';
 import {
   DYNAMIC_APPLIED_KEY,
@@ -191,8 +192,10 @@ async function applyUpdatedSites(index, record, reseeded, problems) {
 
 // Works from what Chrome has registered, not from what the last run did, so it can run any number of
 // times, after an update or a restart. One call per script: Chrome rejects a whole call if any part fails.
+// The lists' scriptlets register here too, beside their CSS.
 async function applyGenericCss(settings, index, genericOff, problems) {
-  const { add, update, remove } = scriptChanges(wantedScripts(settings, index, genericOff), await chrome.scripting.getRegisteredContentScripts());
+  const wanted = [...wantedScripts(settings, index, genericOff), ...wantedScriptlets(settings, index)];
+  const { add, update, remove } = scriptChanges(wanted, await chrome.scripting.getRegisteredContentScripts());
   const change = async (id, call) => {
     try {
       await call();

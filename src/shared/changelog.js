@@ -6,6 +6,18 @@ const SHOWN_VERSIONS = 3;
 
 export const CHANGELOG = Object.freeze([
   {
+    version: '0.4.2',
+    date: '2026-11-26',
+    en: [
+      'CPAB can now run a few small scripts of its own on a site its own rules name, to stop an ad or a blocker warning that hiding can\'t reach. They ship inside the extension and never come with a list update, and pausing the site or turning off ad blocking stops them. No site uses them yet.',
+      'Hidden parts in Settings has Remove all for each site. It asks first, then removes everything you hid on that site.',
+    ],
+    fa: [
+      'تبلیغ‌شکن حالا می‌تواند چند اسکریپت کوچکِ خودش را در سایتی که قانون‌های خودش نام می‌برند اجرا کند تا جلوی تبلیغ یا هشداری را بگیرد که سایت دربارهٔ مسدودکنندهٔ تبلیغ نشان می‌دهد و با پنهان کردن از بین نمی‌رود. این اسکریپت‌ها درون خود افزونه‌اند و هرگز با به‌روزرسانی فهرست‌ها نمی‌آیند، و توقف در سایت یا خاموش کردن مسدودسازی تبلیغ آن‌ها را متوقف می‌کند. هنوز هیچ سایتی از آن‌ها استفاده نمی‌کند.',
+      'بخش «موارد پنهان‌شده» در تنظیمات برای هر سایت دکمهٔ «حذف همه» دارد. اول می‌پرسد، بعد همهٔ آنچه را در آن سایت پنهان کرده‌اید حذف می‌کند.',
+    ],
+  },
+  {
     version: '0.4.1',
     date: '2026-11-26',
     en: [

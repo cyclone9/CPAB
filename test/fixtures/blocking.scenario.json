@@ -1641,6 +1641,7 @@
      "widgets-fanboy-social": true
     },
     "master": true,
+    "myRules": [],
     "pausedSites": [
      "paused.example"
     ],

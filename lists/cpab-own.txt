@@ -9,6 +9,11 @@
 ! :cpab-offscreen is CPAB's own mark: it moves the box out of view at full size. Other blockers
 ! do not understand it.
 !
+! site.ir##+js(name, argument, ...) runs one of CPAB's own scriptlets in that site's pages, and only
+! there: set-constant, abort-on-property-read, no-setTimeout-if, no-setInterval-if or
+! addEventListener-defuser. Arguments are split on commas, with no quoting. A scriptlet answers an ad
+! or a blocker warning and nothing else, and its comment names the ad or the warning it answers.
+!
 ! 2026-11-06, owner report, kojaro.com: the top banner. PersianBlocker's kojaro rules no longer match
 ! it, and its images carry no ad address. The close button is what marks this box as an ad.
 kojaro.com##div:has(> div > button[aria-label="بستن تبلیغ"])

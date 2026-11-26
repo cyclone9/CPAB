@@ -12,6 +12,7 @@ import { exceptedSelectors, finishCss, formatCssReport, readCss } from './conver
 import { parseExceptions } from './convert-exceptions.js';
 import { convertHarmful, extensionId, formatHarmfulReport } from './convert-harmful.js';
 import { convertPopups, formatPopupReport, hasPopupRules, popupBadfilters } from './convert-popup.js';
+import { convertScriptlets, formatScriptletReport, scriptletData } from './convert-scriptlets.js';
 import { describeFiles, servedFiles } from './data-files.js';
 import { AGPL_TEXT, DATALEAK_LISTS, LISTS } from './lists.config.js';
 import { EXCEPTIONS_FILE } from '../src/shared/blocking.js';
@@ -150,6 +151,19 @@ function convertDataLeak(rulesDir, list) {
   };
 }
 
+// A list's scriptlet rules, for the lists that may carry them: a data file in scriptlets/ beside
+// CPAB's run.js, or nothing when the list has none.
+function writeScriptlets(list, stem) {
+  if (!list.scriptlets) return null;
+  const result = convertScriptlets(readFileSync(join(root, 'lists', list.listFile), 'utf8'));
+  console.log(formatScriptletReport(list.title, result));
+  const sites = Object.keys(result.table);
+  if (!sites.length) return null;
+  const file = `scriptlets/${stem}.data.js`;
+  writeFileSync(join(dist, file), scriptletData(result.table, list.licence.spdx));
+  return { file, sites };
+}
+
 function writeCssIndex(lists, css) {
   const entries = lists.map((list) => ({ list, stem: list.rulesFile.replace(/\.json$/, ''), output: css.get(list) }));
   const seed = createHash('sha256');
@@ -161,6 +175,7 @@ function writeCssIndex(lists, css) {
       sites: `rules/${stem}.sites.json`,
       generic: output.stats.generic ? `rules/${stem}.generic.css` : null,
       genericOff: output.genericOff,
+      scriptlets: writeScriptlets(list, stem),
     })),
   };
   writeFileSync(join(dist, CSS_INDEX), JSON.stringify(index));
