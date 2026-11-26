@@ -293,14 +293,19 @@ async function runHide(hostname, stored) {
     },
   };
   class CSSStyleSheet {
+    cssRules = [];
     replaceSync(text) { this.text = text; }
+    insertRule(rule, index) {
+      if (rule.startsWith('!')) throw new SyntaxError('stub: unparsable');
+      this.cssRules.splice(index, 0, rule);
+    }
   }
   const pageSheet = new CSSStyleSheet();
   const document = { adoptedStyleSheets: [pageSheet] };
   vm.runInNewContext(hideSource, { chrome, document, location: { hostname }, CSSStyleSheet });
   await new Promise((done) => setTimeout(done));
   assert.equal(document.adoptedStyleSheets[0], pageSheet, 'the page\'s own adopted sheets stay');
-  return { css: Array.from(document.adoptedStyleSheets.slice(1), ({ text }) => text), requests };
+  return { css: Array.from(document.adoptedStyleSheets.slice(1), ({ text, cssRules }) => text + cssRules.join('')), requests };
 }
 
 // Harmful sites never carry CSS, so the content script leaves them out.
@@ -332,6 +337,19 @@ test('the content script follows the switches with no worker, and adds nothing w
   assert.deepEqual(await on({ pausedSites: ['a.com'] }), []);
   assert.deepEqual((await runHide('www.a.com', { ...stored, settings: { pausedSites: ['a.com'] } })).css, []);
   assert.deepEqual((await runHide('nota.com', { ...stored, 'css:ads:nota.com': '.n{}', settings: { pausedSites: ['a.com'] } })).css, ['.n{}']);
+});
+
+test('the person\'s hidden elements join the same sheet, follow the main switch and pause, and are checked again', async () => {
+  const hiddenElements = { 'a.com': ['#mine', '.a{}', '!bad', `.${'x'.repeat(500)}`, 7, '.b;c', '.d /* e */'], 'b.com': ['#other'] };
+  const { css, requests } = await runHide('www.a.com', { 'css:ads:a.com': '.p{}', hiddenElements });
+  assert.equal(requests.length, 1);
+  assert.ok(requests[0].includes('hiddenElements'));
+  assert.deepEqual(css, ['.p{}#mine{display:none!important}']);
+  assert.deepEqual((await runHide('a.com', { hiddenElements, settings: { groups: { ads: false } } })).css, ['#mine{display:none!important}']);
+  assert.deepEqual((await runHide('a.com', { hiddenElements, settings: { master: false } })).css, []);
+  assert.deepEqual((await runHide('a.com', { hiddenElements, settings: { pausedSites: ['a.com'] } })).css, []);
+  assert.deepEqual((await runHide('sub.a.com', { hiddenElements })).css, [], 'a site\'s picks stay on that host');
+  assert.deepEqual((await runHide('a.com', { hiddenElements: { 'a.com': 'x' } })).css, []);
 });
 
 test('the content script does nothing on a host with no name to look up', async () => {

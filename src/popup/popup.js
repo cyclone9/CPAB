@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { formatNumber, formatYears, t } from '../i18n/i18n.js';
+import { format, formatNumber, formatYears, t } from '../i18n/i18n.js';
 import { adultRunning, countBlocked, harmfulRunning, splitBlocked } from '../shared/blocking.js';
 import { BREACH_SOURCE, CPAB_LEAKS_FILE, DATALEAK_FILE, LEAKFA_FILE, breachNotice, cpabLeakNotice, findBreaches, leakfaNotice } from '../shared/dataleak.js';
 import { fillWithDomains, fillWithLatin, applyPage } from '../shared/page.js';
 import { addSite, findSiteEntry, siteFromUrl } from '../shared/domains.js';
 import { BLOCKED_PAGE, OWN_BLOCKED_LIST, readBlocked as readBlockedPage } from '../shared/harmful.js';
+import { MAX_SELECTORS_PER_SITE } from '../shared/hidden.js';
 import { REPORT_KINDS, browserLabel, buildReport } from '../shared/report.js';
 import { loadSettings, normalizeSettings, onSettingsChange, updateSettings } from '../shared/settings.js';
 import { UPDATE_KEY, newerVersion } from '../shared/updates.js';
@@ -151,6 +152,9 @@ function render() {
   byId('pause').textContent = t(language, entry ? 'resume' : 'pause');
   // No pause reaches a person's own blocked sites, so the button would do nothing.
   byId('pause').hidden = blockedHere;
+  // The picker runs only in a web page, and its hides follow the main switch and pausing like Ads.
+  byId('hide-element').hidden = blockedHere || !/^https?:/.test(tab.url);
+  byId('hide-element').disabled = !settings.master || Boolean(entry);
 
   const state = byId('state');
   state.hidden = !entry && settings.master && !blockedHere;
@@ -194,6 +198,44 @@ byId('pause').addEventListener('click', () => save((current) => {
       : addSite(current.pausedSites, site).sites,
   };
 }));
+
+// The picker can't import, so it gets its strings, the brand tokens and Vazirmatn from here, in the same
+// isolated world it then runs in. Fonts go as bytes: a page's font-src could refuse a URL.
+const PICKER_STRINGS = ['pickerTitle', 'pickerHint', 'pickerCount', 'pickerHide', 'pickerBigger', 'pickerCancel', 'pickerNoSelector'];
+
+async function fontData(file) {
+  const blob = await fetch(`../assets/fonts/${file}`).then((response) => response.blob());
+  const url = await new Promise((done, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => done(reader.result);
+    reader.onerror = () => fail(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  return url.slice(url.indexOf(',') + 1);
+}
+
+byId('hide-element').addEventListener('click', async () => {
+  const language = document.documentElement.lang;
+  try {
+    const [regular, medium, tokens] = await Promise.all([
+      fontData('Vazirmatn-Regular.ttf'), fontData('Vazirmatn-Medium.ttf'), fetch('../assets/tokens.css').then((response) => response.text()),
+    ]);
+    const strings = {
+      ...Object.fromEntries(PICKER_STRINGS.map((key) => [key, t(language, key)])),
+      pickerFull: format(language, 'pickerFull', { count: formatNumber(language, MAX_SELECTORS_PER_SITE) }),
+      pickerSaveError: t(language, 'saveError'),
+    };
+    const fonts = [{ weight: '400', data: regular }, { weight: '500', data: medium }];
+    const target = { tabId: tab.id };
+    await chrome.scripting.executeScript({
+      target, func: (options) => { globalThis.cpabPickerOptions = options; }, args: [{ language, theme: settings.theme, strings, tokens, fonts }],
+    });
+    await chrome.scripting.executeScript({ target, files: ['content/picker.js'] });
+    window.close();
+  } catch {
+    byId('hide-error').hidden = false;
+  }
+});
 
 byId('reload').addEventListener('click', async () => {
   await chrome.tabs.reload(tab.id);

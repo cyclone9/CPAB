@@ -21,6 +21,7 @@
         <a href="#paused" data-t="sectionPaused"></a>
         <a href="#blocked-sites" data-t="sectionBlockedSites"></a>
         <a href="#allowed" data-t="sectionAllowed"></a>
+        <a href="#hidden" data-t="sectionHidden"></a>
         <a href="#statistics" data-t="sectionStats"></a>
         <a href="#updates" data-t="sectionUpdates"></a>
         <a href="#appearance" data-t="sectionAppearance"></a>
@@ -265,6 +266,27 @@
           <div class="exceptions">
             <p class="small muted" id="exceptions-heading" data-t="recommendedExceptionsList"></p>
             <ul id="exceptions-list" class="exceptions-list" aria-labelledby="exceptions-heading"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="hidden" class="section">
+        <h2 data-t="sectionHidden"></h2>
+        <p class="intro" data-t="hiddenIntro"></p>
+
+        <div class="panel">
+          <div class="search hidden-search" hidden>
+            <input id="hidden-search" class="field" type="search" dir="ltr" autocomplete="off" spellcheck="false">
+          </div>
+          <ul id="hidden-list" class="hidden-list"></ul>
+          <p id="hidden-none" class="search-none muted" role="status" data-t="searchNoMatches" hidden></p>
+          <div id="hidden-more" class="search-footer" hidden>
+            <p id="hidden-count" class="small muted" role="status"></p>
+            <button id="hidden-show-more" class="button button-quiet" type="button" hidden></button>
+          </div>
+          <div id="hidden-empty" class="empty">
+            <p class="empty-title" data-t="hiddenEmptyTitle"></p>
+            <p class="small muted" data-t="hiddenEmptyHint"></p>
           </div>
         </div>
       </section>

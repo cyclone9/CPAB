@@ -3,6 +3,7 @@ import { format, formatDate, formatDateTime, formatNumber, t } from '../i18n/i18
 import { EXCEPTIONS_FILE } from '../shared/blocking.js';
 import { recentChangelog } from '../shared/changelog.js';
 import { addSite, findOverlap, normalizeDomain } from '../shared/domains.js';
+import { HIDDEN_KEY, normalizeHidden, removeHidden } from '../shared/hidden.js';
 import { applyPage, fillWithDomains, fillWithLatin } from '../shared/page.js';
 import { PAGE_SIZE, searchSites } from '../shared/site-search.js';
 import { STATS_KEY, loadStats, onStatsChange, statsTotals, topSites } from '../shared/stats.js';
@@ -88,6 +89,8 @@ const lists = await fetch('../rules/summary.json').then((response) => response.j
 const exceptions = await fetch(`../${EXCEPTIONS_FILE}`).then((response) => response.json()).then(({ domains }) => domains).catch(() => []);
 let stats = await loadStats().catch(() => ({ days: {} }));
 let update = await chrome.storage.local.get(UPDATE_KEY).then((stored) => stored[UPDATE_KEY] ?? null, () => null);
+let hidden = await chrome.storage.local.get(HIDDEN_KEY).then((stored) => normalizeHidden(stored[HIDDEN_KEY]), () => ({}));
+let hiddenLimit = PAGE_SIZE;
 // What Check now last answered: 'checking', 'wait', 'unavailable' or null.
 let checkAnswer = null;
 let statsCleared = null;
@@ -136,6 +139,39 @@ function renderSiteList(sites) {
   sites.count.textContent = format(language, 'searchCount', { shown: formatNumber(language, shown.length), total: formatNumber(language, total) });
   sites.showMore.hidden = more === 0;
   sites.showMore.textContent = format(language, 'searchShowMore', { count: formatNumber(language, more) });
+}
+
+// Hidden elements: searched and paged by site, like the site lists, each site with its picked selectors.
+function renderHidden() {
+  const search = byId('hidden-search');
+  const { shown, matched, total, more } = searchSites(Object.keys(hidden).sort(), search.value, hiddenLimit);
+  byId('hidden-list').replaceChildren(...shown.map((site) => {
+    const item = document.createElement('li');
+    const name = Object.assign(document.createElement('p'), { className: 'hidden-site' });
+    name.append(Object.assign(document.createElement('bdi'), { dir: 'ltr', textContent: site }));
+    const selectors = Object.assign(document.createElement('ul'), { className: 'hidden-selectors' });
+    selectors.append(...hidden[site].map((selector) => {
+      const line = document.createElement('li');
+      const remove = Object.assign(document.createElement('button'), { type: 'button', className: 'button button-quiet', textContent: t(language, 'pausedRemove') });
+      remove.setAttribute('aria-label', format(language, 'hiddenRemoveLabel', { selector, domain: site }));
+      Object.assign(remove.dataset, { site, selector });
+      const actions = Object.assign(document.createElement('div'), { className: 'site-actions' });
+      actions.append(remove);
+      line.append(Object.assign(document.createElement('code'), { dir: 'ltr', textContent: selector }), actions);
+      return line;
+    }));
+    item.append(name, selectors);
+    return item;
+  }));
+  byId('hidden-empty').hidden = total > 0;
+  search.closest('.search').hidden = total === 0;
+  search.setAttribute('aria-label', t(language, 'searchHiddenLabel'));
+  search.placeholder = t(language, 'searchPlaceholder');
+  byId('hidden-none').hidden = total === 0 || matched > 0;
+  byId('hidden-more').hidden = shown.length === total || matched === 0;
+  byId('hidden-count').textContent = format(language, 'searchCount', { shown: formatNumber(language, shown.length), total: formatNumber(language, total) });
+  byId('hidden-show-more').hidden = more === 0;
+  byId('hidden-show-more').textContent = format(language, 'searchShowMore', { count: formatNumber(language, more) });
 }
 
 const inGroup = (group) => (lists ?? []).filter((list) => list.group === group);
@@ -431,6 +467,7 @@ function render() {
     renderSiteList(sites);
     renderError(sites);
   }
+  renderHidden();
 }
 
 async function save(change) {
@@ -541,6 +578,37 @@ for (const sites of SITE_LISTS) {
   });
 }
 
+byId('hidden-search').addEventListener('input', () => {
+  hiddenLimit = PAGE_SIZE;
+  renderHidden();
+});
+byId('hidden-search').addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !event.target.value) return;
+  event.preventDefault();
+  event.target.value = '';
+  hiddenLimit = PAGE_SIZE;
+  renderHidden();
+});
+byId('hidden-show-more').addEventListener('click', () => {
+  const before = byId('hidden-list').children.length;
+  hiddenLimit += PAGE_SIZE;
+  renderHidden();
+  byId('hidden-list').children[before]?.querySelector('button')?.focus();
+});
+byId('hidden-list').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-selector]');
+  if (!button) return;
+  const { site, selector } = button.dataset;
+  const index = [...byId('hidden-list').querySelectorAll('button')].indexOf(button);
+  const { [HIDDEN_KEY]: stored } = await chrome.storage.local.get(HIDDEN_KEY);
+  hidden = removeHidden(stored, site, selector);
+  await chrome.storage.local.set({ [HIDDEN_KEY]: hidden });
+  renderHidden();
+  // The pressed button is gone, so keyboard focus moves to its neighbour or back to the search.
+  const buttons = byId('hidden-list').querySelectorAll('button');
+  (buttons[Math.min(index, buttons.length - 1)] ?? byId('hidden-search')).focus();
+});
+
 const links = new Map([...nav.querySelectorAll('a')].map((link) => [link.hash.slice(1), link]));
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
@@ -571,6 +639,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
   renderListRows();
   renderUpdates();
   renderNewVersion();
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes[HIDDEN_KEY]) return;
+  hidden = normalizeHidden(changes[HIDDEN_KEY].newValue);
+  renderHidden();
 });
 
 onRulesetProblemsChange((next) => {

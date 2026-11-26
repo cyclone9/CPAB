@@ -6,6 +6,18 @@ const SHOWN_VERSIONS = 3;
 
 export const CHANGELOG = Object.freeze([
   {
+    version: '0.4.0',
+    date: '2026-11-26',
+    en: [
+      'The popup has a Hide an element button. Click a part of the page, check what it matches, and press Hide: it goes at once and stays hidden on that site. Bigger takes in the part around it, and Esc cancels.',
+      'Settings has a Hidden elements section that lists what you hid, by site, with Remove. Hidden elements stay on your device, and pausing a site or turning off ad blocking shows them again.',
+    ],
+    fa: [
+      'پنجرهٔ کوچک افزونه دکمهٔ «پنهان کردن بخشی از صفحه» را دارد. روی بخشی از صفحه کلیک کنید، ببینید با چه چیزهایی جور است و «پنهان کردن» را بزنید: همان لحظه می‌رود و در آن سایت پنهان می‌ماند. «بزرگ‌تر» بخش دور آن را هم می‌گیرد و Esc کار را لغو می‌کند.',
+      'تنظیمات بخش تازهٔ «بخش‌های پنهان‌شده» را دارد که آنچه پنهان کرده‌اید را به تفکیک سایت با دکمهٔ «حذف» نشان می‌دهد. این بخش‌ها روی همین دستگاه می‌مانند و با توقف در یک سایت یا خاموش کردن مسدود کردن تبلیغ دوباره دیده می‌شوند.',
+    ],
+  },
+  {
     version: '0.3.6',
     date: '2026-11-08',
     en: [

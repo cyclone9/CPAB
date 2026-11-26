@@ -30,6 +30,7 @@ import {
 } from '../shared/updates.js';
 import './dataleak.js';
 import './harmful.js';
+import './hidden.js';
 import './popups.js';
 import './stats.js';
 import { startUpdates, storedUpdateKeys } from './updates.js';
