@@ -31,7 +31,7 @@ test('the address carries exactly the template, the title and the three fields',
     site: 'example.com',
     cpab: 'CPAB 0.3.6, Chrome 157',
     lists: ['EasyList', 'AdGuard Base filter', 'PersianBlocker', 'CPAB\'s own rules', 'EasyPrivacy', 'HaGeZi Multi Light',
-      'AdGuard Popups filter', 'AdGuard Widgets filter', 'Fanboy\'s Social Blocking List', 'Harmful sites: on', 'Exceptions for Iranian sites: on'].join('\n'),
+      'AdGuard Popups filter', 'AdGuard Widgets filter', 'Fanboy\'s Social Blocking List', 'Harmful sites: on', 'Recommended exceptions: on'].join('\n'),
   });
 });
 
@@ -92,7 +92,7 @@ test('lists and groups that are off are left out, and the switches say off', () 
   const lines = report({ groups: { trackers: false, harmful: false }, lists: { iran: false }, recommendedExceptions: false }).fields.lists.split('\n');
   for (const gone of ['EasyPrivacy', 'HaGeZi Multi Light', 'PersianBlocker']) assert.ok(!lines.includes(gone), gone);
   assert.ok(lines.includes('Harmful sites: off'));
-  assert.ok(lines.includes('Exceptions for Iranian sites: off'));
+  assert.ok(lines.includes('Recommended exceptions: off'));
   assert.ok(!report({}, { lists: LISTS.filter(({ ruleset }) => ruleset !== 'iran') }).fields.lists.includes('PersianBlocker'), 'a list the build skipped');
 });
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { format, formatDate, formatDateTime, formatNumber, t } from '../i18n/i18n.js';
+import { STRINGS } from '../i18n/strings.js';
 import { EXCEPTIONS_FILE } from '../shared/blocking.js';
 import { recentChangelog } from '../shared/changelog.js';
 import { addSite, findOverlap, normalizeDomain } from '../shared/domains.js';
@@ -536,6 +537,9 @@ function renderDataLeak() {
 function renderExceptions() {
   byId('exceptions-list').replaceChildren(...exceptions.map((domain) => {
     const item = document.createElement('li');
+    // A note only for addresses the strings know; ones that arrive later in a list update show alone.
+    const note = `exceptionNote:${domain}`;
+    if (Object.hasOwn(STRINGS[language], note)) item.append(Object.assign(document.createElement('bdi'), { textContent: t(language, note) }), ': ');
     item.append(Object.assign(document.createElement('bdi'), { dir: 'ltr', textContent: domain }));
     return item;
   }));

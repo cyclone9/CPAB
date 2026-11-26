@@ -10,7 +10,7 @@ The filter lists that CPAB - CyClone Power Ad Blocker uses, each as its own file
 README.md, README.fa.md, LICENSE   # LICENSE is GPLv3, for cpab-own.txt, cpab-exceptions.txt and cpab-leaks.txt
 SOURCES.md                         # generated: every list with attribution, homepage, source URL, licence, snapshot date or commit, SHA-256
 cpab-own.txt                       # CPAB's own rules, written by hand from reports
-cpab-exceptions.txt                # domains the "Exceptions for Iranian sites" switch allows, each with a dated reason
+cpab-exceptions.txt                # domains the "Recommended exceptions" switch allows, each with a dated reason
 cpab-leaks.txt                     # CPAB's own data-leak list, written by hand, each entry with a public source
 sources/<name>/<name>.txt          # an unmodified snapshot of each list CPAB uses
 sources/<name>/meta.json           # where it came from and when
@@ -47,7 +47,7 @@ The snapshots are updated by hand for now. There are no automatic updates and no
 
 `cpab-own.txt` holds rules written by hand from reports about specific sites. Each rule has a comment with its date and the site it came from. Some rules end in `:cpab-offscreen`, a mark that only CPAB understands. It moves the box out of view at full size. Other blockers don't know it.
 
-`cpab-exceptions.txt` lists the domains that CPAB's "Exceptions for Iranian sites" switch allows, each with a dated reason.
+`cpab-exceptions.txt` lists the domains that CPAB's "Recommended exceptions" switch allows, each with a dated reason.
 
 ## CPAB's own leak list
 

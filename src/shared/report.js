@@ -44,7 +44,7 @@ function listLines({ site, settings, lists }) {
     if (title) lines.push(title);
   }
   lines.push(`Harmful sites: ${onOff(harmfulRunning(settings))}`);
-  lines.push(`Exceptions for Iranian sites: ${onOff(settings.recommendedExceptions)}`);
+  lines.push(`Recommended exceptions: ${onOff(settings.recommendedExceptions)}`);
   return lines;
 }
 

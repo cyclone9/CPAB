@@ -14,7 +14,7 @@
 README.md, README.fa.md, LICENSE   # LICENSE is GPLv3, for cpab-own.txt, cpab-exceptions.txt and cpab-leaks.txt
 SOURCES.md                         # generated: every list with attribution, homepage, source URL, licence, snapshot date or commit, SHA-256
 cpab-own.txt                       # CPAB's own rules, written by hand from reports
-cpab-exceptions.txt                # domains the "Exceptions for Iranian sites" switch allows, each with a dated reason
+cpab-exceptions.txt                # domains the "Recommended exceptions" switch allows, each with a dated reason
 cpab-leaks.txt                     # CPAB's own data-leak list, written by hand, each entry with a public source
 sources/<name>/<name>.txt          # an unmodified snapshot of each list CPAB uses
 sources/<name>/meta.json           # where it came from and when
@@ -53,7 +53,7 @@ sources/<name>/<name>.json         # same as the .txt snapshot, for lists that a
 
 فایل `cpab-own.txt` قانون‌هایی دارد که با دست و از گزارش دربارهٔ سایت‌های مشخص نوشته شده‌اند. بالای هر قانون یک توضیح با تاریخ و نام سایتِ مبدأ هست. بعضی قانون‌ها به `:cpab-offscreen` ختم می‌شوند؛ نشانه‌ای که فقط تبلیغ‌شکن می‌فهمد و کادر را با اندازهٔ کامل از دید بیرون می‌برد. مسدودکننده‌های دیگر آن را نمی‌شناسند.
 
-فایل `cpab-exceptions.txt` دامنه‌هایی را فهرست می‌کند که کلید «استثناهای سایت‌های ایرانی» در تبلیغ‌شکن آزاد می‌گذارد، هر کدام با دلیلی که تاریخ دارد.
+فایل `cpab-exceptions.txt` دامنه‌هایی را فهرست می‌کند که کلید «استثناهای پیشنهادی» در تبلیغ‌شکن آزاد می‌گذارد، هر کدام با دلیلی که تاریخ دارد.
 
 ## فهرست نشت‌های خود تبلیغ‌شکن
 
