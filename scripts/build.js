@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Builds the loadable extension into a clean dist/, with one rule file per list. Usage: npm run build
+// npm run build -- --firefox writes dist-firefox/ instead, with the manifest Firefox takes.
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -21,7 +22,8 @@ import { POPUP_INDEX } from '../src/shared/popups.js';
 import { LIMITS, checkTotals } from '../src/shared/update-schema.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dist = join(root, 'dist');
+const firefox = process.argv.includes('--firefox');
+const dist = join(root, firefox ? 'dist-firefox' : 'dist');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
 // storage.local holds 10 MiB. Settings and the rest need little, so this is where a build stops
@@ -185,6 +187,24 @@ function writeCssIndex(lists, css) {
   if (bytes > SITE_CSS_BUDGET) throw new Error(`site CSS needs ${bytes} bytes of storage, over the ${SITE_CSS_BUDGET} byte budget`);
 }
 
+// Firefox runs the worker as an event page, installs a "split" extension as not allowed in private
+// windows and has no use for Chrome's key. Its warning and blocked-page rules can't name a page by a
+// fixed ID (each install has its own moz-extension:// address), so those rulesets start off and the
+// worker runs them as dynamic rules (platform.js).
+function firefoxManifest({ key, minimum_chrome_version: chromeVersion, incognito, background, ...rest }) {
+  return {
+    ...rest,
+    background: { scripts: [background.service_worker], type: background.type },
+    declarative_net_request: {
+      rule_resources: rest.declarative_net_request.rule_resources.map((ruleset) => (HOST_RULESETS.has(ruleset.id) ? { ...ruleset, enabled: false } : ruleset)),
+    },
+    browser_specific_settings: {
+      gecko: { id: 'cpab@cyclone9.dev', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+    },
+  };
+}
+const HOST_RULESETS = new Set(LISTS.filter((list) => list.harmful || list.adult).map((list) => list.ruleset));
+
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 cpSync(join(root, 'src'), dist, { recursive: true });
@@ -233,6 +253,6 @@ console.log(`recommended exceptions: ${exceptions.length} domains`);
 const built = new Set(lists.filter((list) => list.available).map((list) => list.ruleset));
 manifest.declarative_net_request.rule_resources = manifest.declarative_net_request.rule_resources
   .filter((ruleset) => built.has(ruleset.id));
-writeFileSync(join(dist, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+writeFileSync(join(dist, 'manifest.json'), `${JSON.stringify(firefox ? firefoxManifest(manifest) : manifest, null, 2)}\n`);
 
 console.log(`built ${dist} (version ${manifest.version})`);

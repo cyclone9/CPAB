@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PAGE_HOSTS_MAX, hostOfRequest, mergePage, normalizePage, pageKey, sortedHosts } from '../src/shared/pageblocked.js';
+import { PAGE_HOSTS_MAX, hostOfRequest, mergePage, normalizePage, pageKey, pageTotal, sortedHosts } from '../src/shared/pageblocked.js';
 
 const pending = (hosts, more = 0) => ({ hosts: new Map(Object.entries(hosts)), more });
 
@@ -41,4 +41,9 @@ test('hosts sort by count, then by name', () => {
   assert.deepEqual(sortedHosts({ hosts: { 'b.com': 1, 'a.com': 1, 'c.com': 5 }, more: 0 }), [
     { host: 'c.com', count: 5 }, { host: 'a.com', count: 1 }, { host: 'b.com', count: 1 },
   ]);
+});
+
+test('a page\'s total counts its hosts and the ones past the 50th', () => {
+  assert.equal(pageTotal(normalizePage({ hosts: { 'a.example': 3, 'b.example': 2 }, more: 4 })), 9);
+  assert.equal(pageTotal(normalizePage(null)), 0);
 });

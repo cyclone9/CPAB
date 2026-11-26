@@ -41,7 +41,9 @@
      "priority": 2,
      "type": "allow",
      "domains": [
-      "trustseal.e-rasaneh.ir"
+      "client.crisp.chat",
+      "trustseal.e-rasaneh.ir",
+      "wchat.freshchat.com"
      ]
     }
    ]
@@ -161,7 +163,9 @@
      "priority": 2,
      "type": "allow",
      "domains": [
-      "trustseal.e-rasaneh.ir"
+      "client.crisp.chat",
+      "trustseal.e-rasaneh.ir",
+      "wchat.freshchat.com"
      ]
     }
    ]
@@ -282,7 +286,9 @@
    "eval": "[...document.querySelectorAll('#exceptions-list li')].map(l=>l.textContent)",
    "label": "settings shows the exceptions",
    "equals": [
-    "trustseal.e-rasaneh.ir"
+    "Crisp support chat: client.crisp.chat",
+    "Registration seal of Iranian sites: trustseal.e-rasaneh.ir",
+    "Freshchat support chat: wchat.freshchat.com"
    ]
   },
   {

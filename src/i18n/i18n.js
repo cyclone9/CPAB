@@ -6,8 +6,12 @@ export function resolveLanguage(preference, uiLanguage) {
   return String(uiLanguage ?? '').toLowerCase().startsWith('fa') ? 'fa' : 'en';
 }
 
+// Firefox gives the extension a moz-extension:// address. There a string with a "<key>OnFirefox" twin, one
+// that names Chrome or the daily list request, reads as that twin.
+const FIREFOX = globalThis.chrome?.runtime?.getURL?.('').startsWith('moz-extension://') ?? false;
+
 export function t(language, key) {
-  const text = STRINGS[language][key];
+  const text = (FIREFOX && STRINGS[language][`${key}OnFirefox`]) || STRINGS[language][key];
   if (text === undefined) throw new Error(`no string "${key}" in ${language}`);
   return text;
 }

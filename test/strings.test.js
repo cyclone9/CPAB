@@ -97,3 +97,9 @@ test('brand text matches CPBS word for word', { skip: !existsSync(brandFile) }, 
     assert.equal(locale.description_short.message, text[language].description_short);
   }
 });
+
+test('every Firefox twin has the string it stands in for', () => {
+  for (const key of Object.keys(STRINGS.en).filter((name) => name.endsWith('OnFirefox'))) {
+    assert.ok(STRINGS.en[key.slice(0, -'OnFirefox'.length)], `${key} stands in for no string`);
+  }
+});

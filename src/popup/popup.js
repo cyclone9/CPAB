@@ -6,7 +6,8 @@ import { fillWithDomains, fillWithLatin, applyPage } from '../shared/page.js';
 import { addSite, findSiteEntry, siteFromUrl } from '../shared/domains.js';
 import { BLOCKED_PAGE, OWN_BLOCKED_LIST, readBlocked as readBlockedPage } from '../shared/harmful.js';
 import { MAX_SELECTORS_PER_SITE } from '../shared/hidden.js';
-import { normalizePage, pageKey, sortedHosts } from '../shared/pageblocked.js';
+import { normalizePage, pageKey, pageTotal, sortedHosts } from '../shared/pageblocked.js';
+import { IS_FIREFOX } from '../shared/platform.js';
 import { REPORT_KINDS, browserLabel, buildReport } from '../shared/report.js';
 import { loadSettings, normalizeSettings, onSettingsChange, updateSettings } from '../shared/settings.js';
 import { UPDATE_KEY, newerVersion } from '../shared/updates.js';
@@ -30,7 +31,7 @@ const opened = { master: settings.master, paused: site ? findSiteEntry(site, set
 // getBadgeText can't give this number: without declarativeNetRequestFeedback it returns a placeholder.
 // getMatchedRules can, through activeTab, and fails on pages where the popup holds no grant.
 async function readBlocked() {
-  if (!site) return null;
+  if (!site || IS_FIREFOX) return null;
   try {
     const { rulesMatchedInfo } = await chrome.declarativeNetRequest.getMatchedRules({ tabId: tab.id });
     return { total: countBlocked(rulesMatchedInfo), groups: splitBlocked(rulesMatchedInfo), lists: splitBlockedByList(rulesMatchedInfo) };
@@ -39,7 +40,7 @@ async function readBlocked() {
   }
 }
 
-const blocked = await readBlocked();
+let blocked = await readBlocked();
 
 // The list titles in the credits, from the package.
 let summaryLists = null;
@@ -49,10 +50,13 @@ const readLists = () => (summaryLists ??= fetch('../rules/summary.json').then((r
 // Only for a web page; an incognito window gets no host list, since nothing is recorded there.
 const webPage = Boolean(site) && /^https?:/.test(tab.url);
 const listTitles = webPage && blocked?.lists.length ? await readLists() : [];
-const hostsKey = webPage && !chrome.extension.inIncognitoContext ? pageKey(tab.id) : null;
+const hostsKey = webPage && !chrome.extension.inIncognitoContext && !tab.incognito ? pageKey(tab.id) : null;
 let pageHosts = hostsKey
   ? await chrome.storage.session.get(hostsKey).then((stored) => normalizePage(stored[hostsKey]), () => normalizePage(null))
   : null;
+
+// Firefox has no getMatchedRules, so there the count is the sum of the host list, and no list is named.
+if (IS_FIREFOX && pageHosts) blocked = { total: pageTotal(pageHosts), groups: [], lists: [] };
 
 // The files are in the package and read only while the switch is on. Nothing loads from a source's
 // site unless its link is pressed.
@@ -151,7 +155,8 @@ function renderPageBlocked(language) {
   box.hidden = !webPage || (!lists.length && !hosts.length && !pageHosts?.more);
   if (box.hidden) return;
 
-  byId('page-lists-part').hidden = !lists.length;
+  byId('page-lists-part').hidden = !lists.length && !IS_FIREFOX;
+  byId('page-lists-firefox').hidden = !IS_FIREFOX;
   byId('page-lists').replaceChildren(...lists.map((list) => {
     const { text, latin } = listName(language, list);
     return countRow(latin ? ltr(text) : Object.assign(document.createElement('span'), { textContent: text }), language, list.count);
@@ -358,6 +363,7 @@ if (hostsKey) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'session' || !(hostsKey in changes)) return;
     pageHosts = normalizePage(changes[hostsKey].newValue);
+    if (IS_FIREFOX) blocked = { total: pageTotal(pageHosts), groups: [], lists: [] };
     render();
   });
 }

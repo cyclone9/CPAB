@@ -520,6 +520,9 @@ test('domains are lowercased and converted to punycode', () => {
   assert.equal(normalizeRuleDomain('bücher.example'), 'xn--bcher-kva.example');
   assert.equal(normalizeRuleDomain('fb_servpub-a.akamaihd.net'), 'fb_servpub-a.akamaihd.net');
   assert.equal(normalizeRuleDomain('1.2.3.4'), '1.2.3.4');
+  // Punycode that decodes stays; a label that doesn't (a left-to-right mark before "www") is dropped.
+  assert.equal(normalizeRuleDomain('xn--bcher-kva.example'), 'xn--bcher-kva.example');
+  assert.equal(normalizeRuleDomain('www.xn--www-hn0a.rtnews.pro'), null);
 });
 
 test('a numeric host the URL parser would rewrite is dropped, never turned into another address', () => {

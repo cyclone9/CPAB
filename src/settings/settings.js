@@ -18,6 +18,7 @@ import {
 import { applyPage, fillWithDomains, fillWithLatin } from '../shared/page.js';
 import { PAGE_SIZE, searchSites, textMatches } from '../shared/site-search.js';
 import { STATS_KEY, loadStats, onStatsChange, statsTotals, topSites } from '../shared/stats.js';
+import { IS_FIREFOX, UPDATES_AVAILABLE } from '../shared/platform.js';
 import { RELEASE_URL, UPDATE_BASE } from '../shared/update-source.js';
 import { UPDATE_KEY, isHostList, newerVersion } from '../shared/updates.js';
 import {
@@ -598,9 +599,12 @@ const UPDATE_STATUS = { ok: 'updatesStatusOk', offline: 'updatesStatusOffline', 
 const CHECK_ANSWER = { checking: 'updatesChecking', wait: 'updatesCheckWait', unavailable: 'updatesCheckUnavailable' };
 
 function renderUpdates() {
+  // The Firefox build makes no update request, so it shows only where its lists come from.
+  byId('updates-firefox').hidden = UPDATES_AVAILABLE;
+  for (const part of [byId('updates-row'), ...document.querySelectorAll('[data-updates-only]')]) part.hidden = !UPDATES_AVAILABLE;
   byId('updates-daily').checked = settings.updates;
   fillWithDomains(byId('updates-desc'), t(language, 'updatesDailyDesc'), { host: new URL(UPDATE_BASE).host });
-  byId('updates-off-note').hidden = settings.updates;
+  byId('updates-off-note').hidden = settings.updates || !UPDATES_AVAILABLE;
   const updated = Object.keys(update?.lists ?? {}).length > 0 && update.generated;
   byId('updates-lists-from').textContent = updated ? formatDate(language, update.generated.slice(0, 10)) : t(language, 'updatesListsBundled');
   byId('updates-checked').textContent = update?.checkedAt ? formatDateTime(language, update.checkedAt) : t(language, 'updatesNever');
@@ -611,7 +615,7 @@ function renderUpdates() {
 
 // The new-version notice (F21): a version number from the signed data, and a link that is CPAB's own.
 function renderNewVersion() {
-  const version = settings.updates ? newerVersion(update, chrome.runtime.getManifest().version) : null;
+  const version = settings.updates && UPDATES_AVAILABLE ? newerVersion(update, chrome.runtime.getManifest().version) : null;
   byId('new-version').hidden = !version;
   if (!version) return;
   fillWithDomains(byId('new-version-line'), t(language, 'aboutNewVersionLine'), { version });
@@ -957,3 +961,13 @@ onRulesetProblemsChange((next) => {
 });
 
 render();
+
+// Firefox lets a person take back the access to websites it granted at install. CPAB then hides
+// nothing and can't open its warning and blocked pages, so settings says so.
+if (IS_FIREFOX) {
+  const showHostAccess = () => chrome.permissions.contains({ origins: ['<all_urls>'] })
+    .then((granted) => { byId('host-access-note').hidden = granted; }, () => {});
+  showHostAccess();
+  chrome.permissions.onAdded.addListener(showHostAccess);
+  chrome.permissions.onRemoved.addListener(showHostAccess);
+}

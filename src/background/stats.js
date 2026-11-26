@@ -6,7 +6,8 @@
 // are written together; Chrome can stop the worker at any time, so at worst the last two seconds are lost.
 import { WARNING_PAGE } from '../shared/harmful.js';
 import { findSiteEntry, siteFromUrl } from '../shared/domains.js';
-import { hostOfRequest, mergePage, pageKey } from '../shared/pageblocked.js';
+import { hostOfRequest, mergePage, normalizePage, pageKey, pageTotal } from '../shared/pageblocked.js';
+import { BLOCKED_ERROR, IS_FIREFOX } from '../shared/platform.js';
 import { loadSettings, onSettingsChange } from '../shared/settings.js';
 import { STATS_KEY, dayKey, mergeStats, pruneStats } from '../shared/stats.js';
 
@@ -77,7 +78,9 @@ function flush() {
   return queued(async () => {
     if (pages.size) {
       const stored = await chrome.storage.session.get([...pages.keys()].map(pageKey));
-      await chrome.storage.session.set(Object.fromEntries([...pages].map(([tabId, page]) => [pageKey(tabId), mergePage(stored[pageKey(tabId)], page)])));
+      const merged = [...pages].map(([tabId, page]) => [tabId, mergePage(stored[pageKey(tabId)], page)]);
+      await chrome.storage.session.set(Object.fromEntries(merged.map(([tabId, page]) => [pageKey(tabId), page])));
+      if (IS_FIREFOX && (await currentSettings()).badge) await Promise.all(merged.map(([tabId, page]) => setBadge(tabId, pageTotal(page))));
     }
     // With nothing to count, nothing touches the disk: Statistics may be off.
     if (!Object.keys(counts).length) return;
@@ -87,9 +90,14 @@ function flush() {
   }).catch(onSaveError);
 }
 
+// Firefox has no declarativeNetRequest badge count, so there the badge shows this tab's count from the
+// list below, which only CPAB's own blocks reach. Empty clears it.
+const setBadge = (tabId, total) => chrome.action.setBadgeText({ tabId, text: total ? String(total) : '' }).catch(() => {});
+
 // A tab's list starts again with each page it loads, and goes when the tab closes.
 function dropPage(tabId) {
   pendingPages.delete(tabId);
+  if (IS_FIREFOX) setBadge(tabId, 0);
   return queued(() => chrome.storage.session.remove(pageKey(tabId))).catch(onSaveError);
 }
 
@@ -111,8 +119,9 @@ function clear() {
 // Only what CPAB itself would block on this page: not with blocking off or the site paused. Another
 // extension's block reads the same, so the page says "blocked in this browser".
 // The page's list has no switch of its own; Statistics follows its own switches.
-async function onBlocked({ error, tabId, initiator, url }) {
-  if (error !== 'net::ERR_BLOCKED_BY_CLIENT' || tabId < 0 || initiator?.startsWith('chrome-extension://')) return;
+// Firefox has one background for private windows too, so a private tab is skipped by its own mark.
+async function onBlocked({ error, tabId, initiator, originUrl, incognito, url }) {
+  if (error !== BLOCKED_ERROR || tabId < 0 || incognito || initiator?.startsWith('chrome-extension://') || originUrl?.startsWith('moz-extension://')) return;
   const current = await currentSettings();
   if (!current.master) return;
   const site = await siteOfTab(tabId);
@@ -125,14 +134,21 @@ async function onBlocked({ error, tabId, initiator, url }) {
 // A harmful-site warning counts once, with no site. Only a commit that a rule redirected counts: Chrome
 // marks it server_redirect, and a reload, a script's reload or going back opens the page directly.
 // Adult sites and the person's own Blocked sites open the blocked page instead, which isn't counted.
-async function onWarning({ frameId, transitionType, transitionQualifiers }) {
+async function onWarning({ tabId, frameId, transitionType, transitionQualifiers }) {
   if (frameId !== 0 || transitionType === 'reload' || !transitionQualifiers.includes('server_redirect')) return;
   if (!(await currentSettings()).statsDaily) return;
+  if (IS_FIREFOX && (await chrome.tabs.get(tabId).catch(() => null))?.incognito !== false) return;
   count(null);
   schedule();
 }
 
 const onError = (error) => console.error('CPAB could not count a blocked item:', error.message);
+
+// The badge switch in Firefox: every open tab's count from storage.session, or none.
+async function showBadges(on) {
+  const stored = on ? await chrome.storage.session.get(null) : {};
+  for (const { id } of await chrome.tabs.query({})) await setBadge(id, on ? pageTotal(normalizePage(stored[pageKey(id)])) : 0);
+}
 
 // An incognito window runs its own copy of this worker ("incognito": "split"). Registering nothing
 // there is what keeps incognito tabs out of the statistics.
@@ -167,6 +183,7 @@ if (!chrome.extension.inIncognitoContext) {
   onSettingsChange((next, previous) => {
     settings = next;
     if (previous.statsTopSites && !next.statsTopSites) dropSites();
+    if (IS_FIREFOX && previous.badge !== next.badge) showBadges(next.badge).catch(onError);
   });
 
   // Only the settings page may ask.

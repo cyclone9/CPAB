@@ -16,20 +16,26 @@ const LIST_ID = /^[a-z0-9-]+$/;
 // The blocked page's list for the person's own Blocked sites. No ruleset has this ID.
 export const OWN_BLOCKED_LIST = 'own';
 
+// Where CPAB's pages live: Chrome's from its 32-letter extension ID, Firefox's from the moz-extension://
+// address of this install, given whole.
+function pageBase(extension) {
+  if (/^[a-p]{32}$/.test(extension)) return `chrome-extension://${extension}/`;
+  if (/^moz-extension:\/\/[0-9a-f-]{36}\/$/.test(extension)) return extension;
+  throw new Error(`"${extension}" is not an extension ID`);
+}
+
 // What a warning rule does. The build writes the destination, so no list can choose where a page goes.
 // \0 is the whole address the rule matched, and it goes last and unencoded: everything after u= is it.
 export function warningRedirect(extensionId, listId) {
-  if (!/^[a-p]{32}$/.test(extensionId)) throw new Error(`"${extensionId}" is not an extension ID`);
   if (!LIST_ID.test(listId)) throw new Error(`"${listId}" is not a ruleset ID`);
-  return { regexSubstitution: `chrome-extension://${extensionId}/${WARNING_PAGE}?list=${listId}&u=\\0` };
+  return { regexSubstitution: `${pageBase(extensionId)}${WARNING_PAGE}?list=${listId}&u=\\0` };
 }
 
 // What an adult-sites rule does. \1 is the host alone, so no path or query from the stopped address is
 // kept in the tab or its history.
 export function adultRedirect(extensionId, listId) {
-  if (!/^[a-p]{32}$/.test(extensionId)) throw new Error(`"${extensionId}" is not an extension ID`);
   if (!LIST_ID.test(listId)) throw new Error(`"${listId}" is not a ruleset ID`);
-  return { regexSubstitution: `chrome-extension://${extensionId}/${BLOCKED_PAGE}?list=${listId}&h=\\1` };
+  return { regexSubstitution: `${pageBase(extensionId)}${BLOCKED_PAGE}?list=${listId}&h=\\1` };
 }
 
 export const WARN_RULE_ID = 1;
@@ -68,6 +74,13 @@ export function hostRules({ listId, extensionId, adult = false, warn, block, exc
     rules.push({ id: BLOCK_RULE_ID, priority: HARMFUL_PRIORITY, action: { type: 'block' }, condition: blockCondition });
   }
   return rules;
+}
+
+// The plain domains of a list's rules as hostRules() takes them, the shape a list update serves.
+export function hostListData(rules) {
+  const domainsOf = (id) => rules.find((rule) => rule.id === id)?.condition.requestDomains ?? [];
+  const excluded = new Set(rules.flatMap((rule) => rule.condition.excludedRequestDomains ?? []));
+  return { block: [...domainsOf(BLOCK_RULE_ID)].sort(), excluded: [...excluded].sort(), warn: [...domainsOf(WARN_RULE_ID)].sort() };
 }
 
 // Where a person's own blocked site goes: the same page and the same host-only address as Adult sites.

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Builds dist/ clean and zips it for Load unpacked. Usage: npm run package [-- <output folder>]
+// Builds dist/ clean and zips it for Load unpacked. Usage: npm run package [-- [--firefox] <output folder>]
 // Writes cpab-X.Y.Z.zip (default folder .build/) with SOURCES.md, the files at the top level and no
-// wrapping folder. Same commit, Node and zip versions give the same bytes.
+// wrapping folder. Same commit, Node and zip versions give the same bytes. --firefox builds
+// dist-firefox/ and writes cpab-firefox-X.Y.Z.zip, for signing on addons.mozilla.org.
 // A dirty tree or an unpushed commit still gives a zip, marked in SOURCES.md as not for handing out.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -12,7 +13,10 @@ import { DATALEAK_LISTS, LISTS } from './lists.config.js';
 import { snapshotParts, sourcesText } from './notices.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dist = join(root, 'dist');
+const args = process.argv.slice(2);
+const firefox = args.includes('--firefox');
+const outArg = args.find((arg) => arg !== '--firefox');
+const dist = join(root, firefox ? 'dist-firefox' : 'dist');
 const INDEX_FILES = ['rules/css-index.json', 'rules/popup-index.json', 'rules/summary.json'];
 
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -21,7 +25,7 @@ const tree = (dir) => readdirSync(join(dist, dir)).flatMap((name) => {
   return statSync(join(dist, path)).isDirectory() ? tree(path) : [path];
 });
 
-execFileSync(process.execPath, [join(root, 'scripts/build.js')], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(root, 'scripts/build.js'), ...(firefox ? ['--firefox'] : [])], { stdio: 'inherit' });
 
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const commit = git('rev-parse', 'HEAD');
@@ -73,9 +77,9 @@ for (const path of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'SOURCES.md',
 
 for (const path of files) utimesSync(join(dist, path), time, time);
 const names = ['SOURCES.md', ...files.filter((path) => path !== 'SOURCES.md').sort()];
-const outDir = resolve(process.argv[2] ?? join(root, '.build'));
+const outDir = resolve(outArg ?? join(root, '.build'));
 mkdirSync(outDir, { recursive: true });
-const zipFile = join(outDir, `cpab-${version}.zip`);
+const zipFile = join(outDir, `cpab-${firefox ? 'firefox-' : ''}${version}.zip`);
 // zip adds to an archive that exists, so start from nothing.
 rmSync(zipFile, { force: true });
 execFileSync('zip', ['-X', '-9', '-q', '-@', zipFile], { cwd: dist, input: `${names.join('\n')}\n`, env: { ...process.env, TZ: 'UTC' } });

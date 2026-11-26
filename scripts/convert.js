@@ -2,7 +2,7 @@
 // Turns a filter list into declarativeNetRequest rules: ||domain^ rules merged into requestDomains,
 // and path rules as one urlFilter each, with their @@ exceptions, domain= conditions and $document
 // exceptions. Everything else is counted by reason and dropped. Our own code, no dependencies.
-import { domainToASCII } from 'node:url';
+import { domainToASCII, domainToUnicode } from 'node:url';
 import { ALLOW_RULE_ID_BASE } from '../src/shared/blocking.js';
 import { isRuleDomain } from '../src/shared/domains.js';
 
@@ -241,6 +241,9 @@ export function normalizeRuleDomain(host) {
   const ascii = domainToASCII(lower);
   // The URL parser completes numeric hosts: 10.10.34. comes back as 10.10.0.34, another address.
   if (ASCII_ONLY.test(lower) && ascii !== lower) return null;
+  // A punycode label that doesn't decode (AdGuard Base has xn--www-hn0a, a left-to-right mark before
+  // "www") is no host anyone can open, and Firefox drops the whole merged rule that holds one.
+  if (ascii.split('.').some((label) => label.startsWith('xn--') && domainToUnicode(label) === label)) return null;
   return isRuleDomain(ascii) ? ascii : null;
 }
 

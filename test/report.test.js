@@ -119,7 +119,8 @@ test('browserLabel gives the major version only', () => {
   assert.equal(browserLabel(brands([{ brand: 'Not)A;Brand', version: '99' }, { brand: 'Google Chrome', version: '157' }, { brand: 'Chromium', version: '157' }])), 'Chrome 157');
   assert.equal(browserLabel(brands([{ brand: 'Chromium', version: '156' }, { brand: 'Microsoft Edge', version: '156' }])), 'Chrome 156');
   assert.equal(browserLabel({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.7000.12 Safari/537.36' }), 'Chrome 157');
-  assert.equal(browserLabel({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0' }), 'Chrome');
+  assert.equal(browserLabel({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0' }), 'Firefox 140');
+  assert.equal(browserLabel({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0' }), 'Firefox 161');
   assert.equal(browserLabel(undefined), 'Chrome');
   assert.equal(browserLabel(brands([{ brand: 'Google Chrome', version: '157; os=Linux' }])), 'Chrome');
 });

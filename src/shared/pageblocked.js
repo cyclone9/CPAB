@@ -46,6 +46,9 @@ export function mergePage(stored, pending) {
   return pageOf(hosts, more);
 }
 
+// Every blocked request the record holds, listed hosts and `more` together.
+export const pageTotal = (page) => Object.values(page.hosts).reduce((total, count) => total + count, page.more);
+
 // Largest count first, then by name.
 export const sortedHosts = (page) => Object.entries(page.hosts)
   .map(([host, count]) => ({ host, count }))

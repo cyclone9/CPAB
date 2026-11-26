@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkFile } from '../src/shared/update-schema.js';
-import { BLOCK_RULE_ID, WARN_RULE_ID } from './convert-harmful.js';
+import { hostListData } from '../src/shared/harmful.js';
 
 export const sha256 = (content) => createHash('sha256').update(content).digest('hex');
 
@@ -22,15 +22,7 @@ export function canonicalJson(value) {
 }
 
 // What scripts/convert-harmful.js put in its rules, as domains only.
-export function hostDomains(rules) {
-  const domainsOf = (id) => rules.find((rule) => rule.id === id)?.condition.requestDomains ?? [];
-  const excluded = new Set(rules.flatMap((rule) => rule.condition.excludedRequestDomains ?? []));
-  return JSON.stringify({
-    block: [...domainsOf(BLOCK_RULE_ID)].sort(),
-    excluded: [...excluded].sort(),
-    warn: [...domainsOf(WARN_RULE_ID)].sort(),
-  });
-}
+export const hostDomains = (rules) => JSON.stringify(hostListData(rules));
 
 // One list's served files, in a fixed order: [{ kind, name, content }]. `cssIndex` is the build's
 // rules/css-index.json, for the sites where generic CSS is off.

@@ -17,7 +17,8 @@ import {
   wantedRulesets,
 } from '../shared/blocking.js';
 import { CSS_INDEX, SEED_KEY, scriptChanges, scriptList, seedEntries, siteKey, staleKeys, wantedScripts } from '../shared/css.js';
-import { ownBlockedRedirect } from '../shared/harmful.js';
+import { hostListData, ownBlockedRedirect } from '../shared/harmful.js';
+import { IS_FIREFOX, PAGE_REF, UPDATES_AVAILABLE } from '../shared/platform.js';
 import { wantedScriptlets } from '../shared/scriptlets.js';
 import { loadSettings, onSettingsChange, saveRulesetProblems, updateSettings } from '../shared/settings.js';
 import {
@@ -27,6 +28,7 @@ import {
   droppedRecord,
   fileKey,
   genericOffOverrides,
+  isHostList,
   listRules,
   liveSha,
   ruleKind,
@@ -44,6 +46,14 @@ const dnr = chrome.declarativeNetRequest;
 const declaredRulesets = () => chrome.runtime.getManifest().declarative_net_request.rule_resources.map(({ id }) => id);
 
 const storedValue = async (key) => (await chrome.storage.local.get(key))[key];
+
+// Firefox can't take the shipped warning and blocked-page rules, which name the page by Chrome's ID, so
+// there each Harmful sites and Adult sites list runs as a dynamic copy built from its shipped domains.
+const fromPackage = (id) => IS_FIREFOX && isHostList(id);
+const packagedHostList = async (id) => {
+  const { path } = chrome.runtime.getManifest().declarative_net_request.rule_resources.find((ruleset) => ruleset.id === id);
+  return hostListData(await packageJson(path));
+};
 
 // Takes one list's update out of use after Chrome refused it: its static ruleset comes back, and
 // settings names the list until the next update.
@@ -79,13 +89,13 @@ async function applyRulesets(settings) {
   const problems = {};
   const saveApplied = () => chrome.storage.local.set({ [DYNAMIC_APPLIED_KEY]: applied });
   for (const id of new Set([...declaredRulesets(), ...Object.keys(applied)])) {
-    const live = wanted.includes(id) ? liveSha(record, id, ruleKind(id)) : null;
+    const live = wanted.includes(id) ? (fromPackage(id) ? `package:${chrome.runtime.getManifest().version}` : liveSha(record, id, ruleKind(id))) : null;
     let dynamic = Boolean(live);
     if (live && applied[id]?.sha256 !== live) {
       try {
-        const stored = await storedValue(fileKey(id, ruleKind(id)));
+        const stored = fromPackage(id) ? { sha256: live, data: await packagedHostList(id) } : await storedValue(fileKey(id, ruleKind(id)));
         if (stored?.sha256 !== live) throw new Error('the downloaded list is missing');
-        const rules = listRules(id, stored.data, chrome.runtime.id);
+        const rules = listRules(id, stored.data, PAGE_REF);
         const ids = rules.map((rule) => rule.id);
         // The new ids too: a worker stopped before the record below was written left them in place.
         await dnr.updateDynamicRules({ removeRuleIds: [...new Set([...(applied[id]?.ids ?? []), ...ids])], addRules: rules });
@@ -94,13 +104,15 @@ async function applyRulesets(settings) {
       } catch (error) {
         problems[id] = error.message;
         dynamic = false;
-        await dropList(id, error.message);
-        // Its site CSS, popup and genericOff data went with it, and the next run puts the build's back.
-        scheduleApply();
+        if (!fromPackage(id)) {
+          await dropList(id, error.message);
+          // Its site CSS, popup and genericOff data went with it, and the next run puts the build's back.
+          scheduleApply();
+        }
       }
     }
     if (declaredRulesets().includes(id)) {
-      const on = wanted.includes(id) && !dynamic;
+      const on = wanted.includes(id) && !dynamic && !fromPackage(id);
       if (on !== enabled.includes(id)) {
         try {
           await dnr.updateEnabledRulesets(on ? { enableRulesetIds: [id] } : { disableRulesetIds: [id] });
@@ -124,23 +136,31 @@ async function applyRulesets(settings) {
 
 const packageJson = (path) => fetch(chrome.runtime.getURL(path)).then((response) => response.json());
 
+// Firefox refuses a whole call over a resource type it doesn't have (webtransport, webbundle), so a rule
+// names only the types this browser lists. Chrome lists every type these rules name.
+const knownTypes = new Set(Object.values(dnr.ResourceType));
+const withKnownTypes = (rule) => (rule.condition.resourceTypes
+  ? { ...rule, condition: { ...rule.condition, resourceTypes: rule.condition.resourceTypes.filter((type) => knownTypes.has(type)) } }
+  : rule);
+
 async function applySiteRules(settings) {
   const { domains: exceptions } = await packageJson(EXCEPTIONS_FILE);
   await dnr.updateDynamicRules({
     removeRuleIds: [PAUSED_RULE_ID, BLOCKED_RULE_ID, BLOCKED_PAGE_RULE_ID, ALLOWED_RULE_ID, EXCEPTIONS_RULE_ID, MY_RULES_RULE_ID],
     addRules: [
       ...pausedRules(settings.pausedSites),
-      ...blockedRules(settings, ownBlockedRedirect(chrome.runtime.id)),
+      ...blockedRules(settings, ownBlockedRedirect(PAGE_REF)),
       ...allowedRules(settings, exceptions),
       ...myRulesRules(settings),
-    ],
+    ].map(withKnownTypes),
   });
 }
 
 async function applyBadge(settings) {
   await chrome.action.setBadgeTextColor({ color: BADGE_COLORS.text });
   await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLORS.background });
-  await dnr.setExtensionActionOptions({ displayActionCountAsBadgeText: settings.badge });
+  // Firefox has no count of its own; stats.js sets the badge there from CPAB's count of blocked requests.
+  if (!IS_FIREFOX) await dnr.setExtensionActionOptions({ displayActionCountAsBadgeText: settings.badge });
 }
 
 // Puts this build's site CSS into storage, once. The mark goes in last, so a worker stopped halfway
@@ -253,5 +273,5 @@ if (!chrome.extension.inIncognitoContext) {
   });
   chrome.runtime.onStartup.addListener(scheduleApply);
   onSettingsChange(scheduleApply);
-  startUpdates({ serial, scheduleApply });
+  if (UPDATES_AVAILABLE) startUpdates({ serial, scheduleApply });
 }

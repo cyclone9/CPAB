@@ -6,6 +6,16 @@ const SHOWN_VERSIONS = 3;
 
 export const CHANGELOG = Object.freeze([
   {
+    version: '0.6.0',
+    date: '2026-11-26',
+    en: [
+      'CPAB has a Firefox build, for Firefox 140 or later. It blocks and hides the same way as in Chrome, with three differences: daily list updates are off (the lists come with each version), the popup\'s blocked count isn\'t split by list, and the badge and counts come from CPAB\'s own count of blocked requests.',
+    ],
+    fa: [
+      'تبلیغ‌شکن نسخهٔ مخصوص فایرفاکس دارد، برای فایرفاکس 140 یا تازه‌تر. همان‌طور که در کروم مسدود و پنهان می‌کند، با سه تفاوت: به‌روزرسانی روزانهٔ فهرست‌ها خاموش است (فهرست‌ها با هر نسخه می‌آیند)، شمار موارد مسدودشده در پنجرهٔ تبلیغ‌شکن به تفکیک فهرست نیست، و نشان روی نماد و شمارها از شمارش خود تبلیغ‌شکن از درخواست‌های مسدودشده می‌آیند.',
+    ],
+  },
+  {
     version: '0.5.2',
     date: '2026-11-26',
     en: [
@@ -19,11 +29,9 @@ export const CHANGELOG = Object.freeze([
     version: '0.5.1',
     date: '2026-11-26',
     en: [
-      'The website has an install guide, in English and Persian: where to unzip CPAB, how to load it in Chrome, and how to update it without losing your settings.',
       'A CPAB zip now comes with a SOURCES.md that says which version of the source it was built from and which files come from which list.',
     ],
     fa: [
-      'وب‌سایت راهنمای نصب دارد، به فارسی و انگلیسی: تبلیغ‌شکن را کجا استخراج کنید، چطور در کروم بارگذاری‌اش کنید و چطور بدون از دست رفتن تنظیماتتان به‌روزش کنید.',
       'زیپ تبلیغ‌شکن حالا فایلی به نام SOURCES.md دارد که می‌گوید از کدام نسخهٔ کد منبع ساخته شده و کدام فایل‌ها از کدام فهرست آمده‌اند.',
     ],
   },
@@ -31,10 +39,10 @@ export const CHANGELOG = Object.freeze([
     version: '0.5.0',
     date: '2026-11-26',
     en: [
-      'CPAB\'s website now says, in English and Persian, what CPAB does, how it keeps your browsing on your device, and where its source code and lists are. The site loads nothing from anywhere else.',
+      'No change inside the extension; this version is CPAB\'s website.',
     ],
     fa: [
-      'وب‌سایت تبلیغ‌شکن حالا به فارسی و انگلیسی می‌گوید تبلیغ‌شکن چه می‌کند، چطور مرور شما را روی دستگاه خودتان نگه می‌دارد و کد منبع و فهرست‌هایش کجاست. این سایت چیزی را از جای دیگری بار نمی‌کند.',
+      'در خود افزونه تغییری نیست؛ این نسخه وب‌سایت تبلیغ‌شکن است.',
     ],
   },
   {

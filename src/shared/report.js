@@ -21,10 +21,13 @@ const KINDS = Object.freeze({
 const REPORTED_GROUPS = Object.freeze(['ads', 'trackers', 'popups', 'widgets']);
 
 // "Chrome <major>", from the user-agent brands, else the user-agent string, else plain "Chrome".
+// Firefox has no brands, so its "Firefox <major>" comes from the user-agent string.
 // Nothing else from the user agent (no OS, no full version) goes in.
 export function browserLabel(nav) {
   const brands = Array.isArray(nav?.userAgentData?.brands) ? nav.userAgentData.brands : [];
   const brand = brands.find(({ brand: name }) => name === 'Google Chrome') ?? brands.find(({ brand: name }) => name === 'Chromium');
+  const firefox = brand ? null : String(nav?.userAgent ?? '').match(/Gecko\/\S+ Firefox\/(\d{1,4})\./)?.[1];
+  if (firefox) return `Firefox ${firefox}`;
   const major = brand?.version ?? String(nav?.userAgent ?? '').match(/Chrome\/(\d+)/)?.[1];
   return /^\d{1,4}$/.test(String(major ?? '')) ? `Chrome ${major}` : 'Chrome';
 }

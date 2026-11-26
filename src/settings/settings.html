@@ -53,6 +53,7 @@
             <input id="master" class="switch" type="checkbox" role="switch" aria-labelledby="master-title" aria-describedby="master-desc">
           </label>
           <p id="master-note" class="row-note small" hidden data-t="masterOffNote"></p>
+          <p id="host-access-note" class="row-note small" hidden data-t="hostAccessFirefox"></p>
         </div>
 
         <div class="panel">
@@ -400,7 +401,8 @@
         <h2 data-t="sectionUpdates"></h2>
 
         <div class="panel">
-          <label class="row">
+          <p id="updates-firefox" class="row-note small" hidden data-t="updatesFirefox"></p>
+          <label id="updates-row" class="row">
             <span class="row-text">
               <span class="row-title" id="updates-title" data-t="updatesDaily"></span>
               <span class="row-desc" id="updates-desc"></span>
@@ -413,18 +415,18 @@
               <dt data-t="updatesListsFrom"></dt>
               <dd id="updates-lists-from"></dd>
             </div>
-            <div>
+            <div data-updates-only>
               <dt data-t="updatesLastChecked"></dt>
               <dd id="updates-checked"></dd>
             </div>
-            <div>
+            <div data-updates-only>
               <dt data-t="updatesStatus"></dt>
               <dd id="updates-status"></dd>
             </div>
           </dl>
         </div>
 
-        <div class="stats-clear">
+        <div class="stats-clear" data-updates-only>
           <button id="updates-check" class="button" type="button" data-t="updatesCheckNow"></button>
           <p id="updates-check-status" class="small muted" role="status"></p>
         </div>

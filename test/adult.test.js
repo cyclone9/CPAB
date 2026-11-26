@@ -159,3 +159,18 @@ test('the list config, the manifest and the page agree', () => {
   assert.equal(resource.enabled, false);
   assert.ok(manifest.web_accessible_resources.some(({ resources }) => resources.includes(BLOCKED_PAGE)));
 });
+
+test('in Firefox the pages are named by this install\'s moz-extension:// address, and the domains rebuild the same rules', async () => {
+  const { hostListData, hostRules, warningRedirect } = await import('../src/shared/harmful.js');
+  const base = 'moz-extension://6d1b6c58-0c1a-4f0e-9d6a-0c9a4b1e7c11/';
+  assert.equal(adultRedirect(base, ADULT).regexSubstitution, `${base}${BLOCKED_PAGE}?list=${ADULT}&h=\\1`);
+  assert.equal(ownBlockedRedirect(base).regexSubstitution, `${base}${BLOCKED_PAGE}?list=own&h=\\1`);
+  assert.match(warningRedirect(base, 'harmful-badware').regexSubstitution, /^moz-extension:\/\/6d1b6c58-0c1a-4f0e-9d6a-0c9a4b1e7c11\/warning\/warning\.html\?list=harmful-badware&u=\\0$/);
+  assert.throws(() => adultRedirect('moz-extension://6d1b6c58-0c1a-4f0e-9d6a-0c9a4b1e7c11', ADULT));
+  assert.throws(() => adultRedirect('https://example.com/', ADULT));
+  assert.throws(() => adultRedirect('cpab@cyclone9.dev', ADULT));
+
+  const shipped = adult('||a.example^\n||b.example^\n@@||ok.b.example^').rules;
+  const rebuilt = hostRules({ listId: ADULT, extensionId: ID, adult: true, ...hostListData(shipped) });
+  assert.deepEqual(rebuilt, shipped);
+});

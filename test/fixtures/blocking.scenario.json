@@ -1649,7 +1649,8 @@
     "statsDaily": true,
     "statsTopSites": false,
     "theme": "light",
-    "updates": true
+    "updates": true,
+    "youtubeSkip": true
    }
   },
   {
