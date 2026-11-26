@@ -12,3 +12,10 @@
 ! Multi Light block the whole host, so those pages lose the seal. The enamad.ir and samandehi.ir
 ! seals only meet $cookie rules, which CPAB drops, so they load already.
 trustseal.e-rasaneh.ir
+! 2026-11-26, client.crisp.chat: the Crisp support chat, which many sites use for customer help.
+! AdGuard Widgets blocks its script on every site, so the site's support chat never opens. No
+! tracker list blocks it.
+client.crisp.chat
+! 2026-11-26, wchat.freshchat.com: the Freshchat support chat, blocked the same way by AdGuard
+! Widgets only.
+wchat.freshchat.com
