@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Install CPAB in Chrome - CPAB - CyClone Power Ad Blocker</title>
+<meta name="description" content="The page stays, the ads go. Free ad blocker. No data collected.">
+<link rel="canonical" href="https://cpab.cyclone9.dev/install/">
+<link rel="alternate" hreflang="en" href="https://cpab.cyclone9.dev/install/">
+<link rel="alternate" hreflang="fa" href="https://cpab.cyclone9.dev/fa/install/">
+<link rel="alternate" hreflang="x-default" href="https://cpab.cyclone9.dev/install/">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a href="../">CPAB</a>
+<a href="../fa/install/" hreflang="fa" lang="fa">فارسی</a>
+</header>
+<main>
+<section class="hero">
+<h1>
+<picture>
+<source srcset="../assets/logo/cpab-lockup-on-light.svg" media="(prefers-color-scheme: light)">
+<img src="../assets/logo/cpab-lockup-on-dark.svg" alt="CPAB - CyClone Power Ad Blocker" width="280" height="61">
+</picture>
+</h1>
+<p class="tagline">The page stays, the ads go.</p>
+<p class="motto">Free ad blocker. No data collected.</p>
+</section>
+
+<p class="status">There is no public release yet, so there is no zip to download. Until then the zip comes from building the source: see <a href="https://github.com/cyclone9/CPAB#install">Install</a> in the README. The steps below are the same once you have the zip.</p>
+
+<h2>Install in Chrome on Windows</h2>
+<p>CPAB isn't in the Chrome Web Store, so you load it from a folder. The steps are the same on other systems.</p>
+<ol>
+<li>Unzip the CPAB zip to a folder that will stay, for example <code>Documents\CPAB</code>. Don't use Downloads or a temporary folder. Chrome reads CPAB from that folder every time it starts, so moving or deleting the folder stops CPAB. The file <code>manifest.json</code> must sit directly in it, not in another folder inside it.</li>
+<li>Type <code>chrome://extensions</code> in the address bar and press Enter. A link on a web page can't open it, so type it yourself.</li>
+<li>Turn on Developer mode, at the top right, and leave it on. Since Chrome 133, Chrome switches off an extension loaded this way when Developer mode is off.</li>
+<li>Press Load unpacked and choose the folder from step 1.</li>
+<li>Pin CPAB: press the puzzle icon in the toolbar, then the pin beside CPAB.</li>
+<li>CPAB's welcome page opens once.</li>
+<li>Optional: to use CPAB in incognito windows, open CPAB's Details page in <code>chrome://extensions</code> and turn on Allow in Incognito.</li>
+</ol>
+<p>CPAB's Details page lists what it can do. Chrome words one of its permissions as "Read your browsing history": CPAB needs to see new tabs so it can close ad tabs. What it sees stays in your browser.</p>
+
+<h2>Update</h2>
+<ol>
+<li>Optional: in Settings, use Export to save your rules to a file.</li>
+<li>Unzip the new zip into the same folder and replace every file.</li>
+<li>Open <code>chrome://extensions</code> and press Reload on CPAB.</li>
+</ol>
+<p>Your settings and statistics stay. Don't press Remove to update: Remove deletes your settings.</p>
+<p>CPAB doesn't update itself, and Chrome doesn't update an extension installed this way. Its lists update once a day on their own, unless you turned Daily list updates off in Settings. The popup and About in Settings say when a newer version exists.</p>
+
+<h2>Other browsers</h2>
+<p>CPAB is tested in Chrome. Other Chromium-based browsers should work but are not tested. Firefox is not supported yet.</p>
+</main>
+
+<footer>
+<p>Part of the CyClone family: <a href="https://cyclone9.dev/cpab">cyclone9.dev/cpab</a></p>
+</footer>
+</div>
+</body>
+</html>

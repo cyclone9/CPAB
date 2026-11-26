@@ -8,27 +8,36 @@ import { fileURLToPath } from 'node:url';
 import { copySite } from '../scripts/publish-data.js';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
-const PAGES = { en: 'index.html', fa: 'fa/index.html' };
+// Each page with its language and the folder its twins live in, as the hreflang alternates name them.
+const PAGES = [
+  { lang: 'en', path: 'index.html', folder: '' },
+  { lang: 'fa', path: 'fa/index.html', folder: '' },
+  { lang: 'en', path: 'install/index.html', folder: 'install/' },
+  { lang: 'fa', path: 'fa/install/index.html', folder: 'install/' },
+];
+const PATHS = PAGES.map(({ path }) => path);
 const read = (path) => readFileSync(join(site, path), 'utf8');
 const attrs = (html, name) => [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((match) => match[1]);
 
 test('both pages exist with their language and direction', () => {
-  assert.match(read(PAGES.en), /<html lang="en" dir="ltr">/);
-  assert.match(read(PAGES.fa), /<html lang="fa" dir="rtl">/);
+  for (const { lang, path } of PAGES) assert.match(read(path), new RegExp(`<html lang="${lang}" dir="${lang === 'fa' ? 'rtl' : 'ltr'}">`), path);
 });
 
 test('each page names both languages as alternates and links to the other', () => {
-  for (const path of Object.values(PAGES)) {
+  for (const { path, folder } of PAGES) {
     const html = read(path);
     const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(([, lang, href]) => `${lang} ${href}`);
-    assert.deepEqual(alternates, ['en https://cpab.cyclone9.dev/', 'fa https://cpab.cyclone9.dev/fa/', 'x-default https://cpab.cyclone9.dev/'], path);
+    const base = 'https://cpab.cyclone9.dev/';
+    assert.deepEqual(alternates, [`en ${base}${folder}`, `fa ${base}fa/${folder}`, `x-default ${base}${folder}`], path);
   }
-  assert.match(read(PAGES.en), /<a href="fa\/" hreflang="fa"/);
-  assert.match(read(PAGES.fa), /<a href="\.\.\/" hreflang="en"/);
+  assert.match(read('index.html'), /<a href="fa\/" hreflang="fa"/);
+  assert.match(read('fa/index.html'), /<a href="\.\.\/" hreflang="en"/);
+  assert.match(read('install/index.html'), /<a href="\.\.\/fa\/install\/" hreflang="fa"/);
+  assert.match(read('fa/install/index.html'), /<a href="\.\.\/\.\.\/install\/" hreflang="en"/);
 });
 
 test('no script, and every stylesheet, font, image and icon is a local file', () => {
-  for (const path of Object.values(PAGES)) {
+  for (const path of PATHS) {
     const html = read(path);
     assert.ok(!/<script/i.test(html), `${path} has a script`);
     const local = [
@@ -56,7 +65,7 @@ test('tokens.css is the same bytes as the extension\'s copy', () => {
 });
 
 test('the pages avoid the forms the naming and wording rules forbid', () => {
-  for (const path of Object.values(PAGES)) {
+  for (const path of PATHS) {
     const html = read(path);
     assert.ok(!/adblock|\babp\b|youtube|یوتیوب|vpn|فیلتر/i.test(html), path);
   }
@@ -65,7 +74,7 @@ test('the pages avoid the forms the naming and wording rules forbid', () => {
 const brandFile = '/home/cyclone/projects/cpbs/cpab/brand.json';
 test('tagline and motto match CPBS word for word', { skip: !existsSync(brandFile) }, () => {
   const { text } = JSON.parse(readFileSync(brandFile, 'utf8'));
-  for (const [language, path] of Object.entries(PAGES)) {
+  for (const { lang: language, path } of PAGES) {
     const html = read(path);
     assert.ok(html.includes(`<p class="tagline">${text[language].tagline}</p>`), `${language} tagline`);
     assert.ok(html.includes(`<p class="motto">${text[language].motto}</p>`), `${language} motto`);
@@ -81,7 +90,7 @@ test('publish-data copies the whole site and leaves data and CNAME alone', () =>
     writeFileSync(join(target, 'data/v1/version.json'), '{}');
     writeFileSync(join(target, 'CNAME'), 'cpab.cyclone9.dev\n');
     copySite(target);
-    for (const path of [...Object.values(PAGES), 'assets/site.css', 'assets/tokens.css', 'assets/fonts/OFL.txt']) {
+    for (const path of [...PATHS, 'assets/site.css', 'assets/tokens.css', 'assets/fonts/OFL.txt']) {
       assert.ok(readFileSync(join(target, path)).equals(readFileSync(join(site, path))), path);
     }
     assert.equal(readFileSync(join(target, 'data/v1/version.json'), 'utf8'), '{}');

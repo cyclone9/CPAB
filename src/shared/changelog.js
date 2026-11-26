@@ -6,6 +6,18 @@ const SHOWN_VERSIONS = 3;
 
 export const CHANGELOG = Object.freeze([
   {
+    version: '0.5.1',
+    date: '2026-11-26',
+    en: [
+      'The website has an install guide, in English and Persian: where to unzip CPAB, how to load it in Chrome, and how to update it without losing your settings.',
+      'A CPAB zip now comes with a SOURCES.md that says which version of the source it was built from and which files come from which list.',
+    ],
+    fa: [
+      'وب‌سایت راهنمای نصب دارد، به فارسی و انگلیسی: تبلیغ‌شکن را کجا استخراج کنید، چطور در کروم بارگذاری‌اش کنید و چطور بدون از دست رفتن تنظیماتتان به‌روزش کنید.',
+      'زیپ تبلیغ‌شکن حالا فایلی به نام SOURCES.md دارد که می‌گوید از کدام نسخهٔ کد منبع ساخته شده و کدام فایل‌ها از کدام فهرست آمده‌اند.',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-11-26',
     en: [

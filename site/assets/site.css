@@ -43,7 +43,9 @@ header.top { display: flex; justify-content: flex-end; padding-top: 16px; }
   border-radius: 6px;
 }
 h2 { font-size: 1.3rem; margin: 40px 0 12px; }
-ul { padding-inline-start: 1.25rem; margin: 0 0 12px; }
+ul, ol { padding-inline-start: 1.5rem; margin: 0 0 12px; }
+header.top { gap: 16px; }
+header.top a:first-child:not(:only-child) { margin-inline-end: auto; }
 li { margin-bottom: 6px; }
 p { margin: 0 0 12px; }
 .note { color: var(--cpab-color-muted); }

@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>نصب تبلیغ‌شکن در کروم - تبلیغ‌شکن</title>
+<meta name="description" content="صفحه می‌ماند، تبلیغ می‌رود. مسدودکننده‌ی رایگان تبلیغ، بدون جمع‌آوری داده.">
+<link rel="canonical" href="https://cpab.cyclone9.dev/fa/install/">
+<link rel="alternate" hreflang="en" href="https://cpab.cyclone9.dev/install/">
+<link rel="alternate" hreflang="fa" href="https://cpab.cyclone9.dev/fa/install/">
+<link rel="alternate" hreflang="x-default" href="https://cpab.cyclone9.dev/install/">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a href="../">تبلیغ‌شکن</a>
+<a href="../../install/" hreflang="en" lang="en" dir="ltr">English</a>
+</header>
+<main>
+<section class="hero">
+<h1>
+<picture>
+<source srcset="../../assets/logo/cpab-lockup-fa-on-light.svg" media="(prefers-color-scheme: light)">
+<img src="../../assets/logo/cpab-lockup-fa-on-dark.svg" alt="تبلیغ‌شکن" width="280" height="61">
+</picture>
+</h1>
+<p class="tagline">صفحه می‌ماند، تبلیغ می‌رود.</p>
+<p class="motto">مسدودکننده‌ی رایگان تبلیغ، بدون جمع‌آوری داده.</p>
+</section>
+
+<p class="status">هنوز نسخهٔ عمومی منتشر نشده، پس فایل زیپی برای دانلود نیست. تا آن وقت زیپ را باید از ساختن کد منبع به دست آورد: بخش <a href="https://github.com/cyclone9/CPAB#install"><bdi dir="ltr">Install</bdi></a> در README را ببینید. وقتی زیپ را داشته باشید، مرحله‌های زیر همین‌هاست.</p>
+
+<h2>نصب در کروم روی ویندوز</h2>
+<p>تبلیغ‌شکن در فروشگاه وب کروم نیست، پس آن را از یک پوشه بارگذاری می‌کنید. روی سیستم‌های دیگر هم مرحله‌ها همین است.</p>
+<ol>
+<li>زیپ تبلیغ‌شکن را در پوشه‌ای استخراج کنید که می‌ماند، مثلاً <bdi dir="ltr"><code>Documents\CPAB</code></bdi>. از پوشهٔ دانلودها یا پوشهٔ موقت استفاده نکنید. کروم هر بار که باز می‌شود تبلیغ‌شکن را از همین پوشه می‌خواند، پس جابه‌جا کردن یا حذف پوشه تبلیغ‌شکن را از کار می‌اندازد. فایل <bdi dir="ltr"><code>manifest.json</code></bdi> باید مستقیم در همین پوشه باشد، نه در پوشه‌ای دیگر درون آن.</li>
+<li><bdi dir="ltr"><code>chrome://extensions</code></bdi> را در نوار نشانی بنویسید و Enter بزنید. پیوندی در صفحهٔ وب نمی‌تواند آن را باز کند، پس خودتان تایپش کنید.</li>
+<li>گزینهٔ «حالت توسعه‌دهنده» (<bdi dir="ltr">Developer mode</bdi>) را در بالا و گوشهٔ راست روشن کنید و روشن بگذارید. از کروم ۱۳۳ به بعد، وقتی این گزینه خاموش باشد، کروم افزونه‌ای را که این‌طور بارگذاری شده خاموش می‌کند.</li>
+<li><bdi dir="ltr">Load unpacked</bdi> را بزنید و پوشهٔ مرحلهٔ ۱ را انتخاب کنید.</li>
+<li>تبلیغ‌شکن را سنجاق کنید: روی نماد پازل در نوار ابزار بزنید، بعد روی سنجاقِ کنار تبلیغ‌شکن.</li>
+<li>صفحهٔ خوش‌آمد تبلیغ‌شکن یک بار باز می‌شود.</li>
+<li>اختیاری: برای استفاده از تبلیغ‌شکن در پنجره‌های ناشناس، صفحهٔ جزئیات آن را در <bdi dir="ltr"><code>chrome://extensions</code></bdi> باز کنید و <bdi dir="ltr">Allow in Incognito</bdi> را روشن کنید.</li>
+</ol>
+<p>صفحهٔ جزئیات تبلیغ‌شکن فهرست کارهایی را که می‌تواند بکند نشان می‌دهد. کروم یکی از مجوزهای آن را «خواندن تاریخچهٔ مرور» می‌نامد: تبلیغ‌شکن باید زبانه‌های تازه را ببیند تا زبانه‌های تبلیغی را ببندد. آنچه می‌بیند در مرورگر خودتان می‌ماند.</p>
+
+<h2>به‌روزرسانی</h2>
+<ol>
+<li>اختیاری: در تنظیمات با «خروجی گرفتن» قانون‌هایتان را در یک فایل ذخیره کنید.</li>
+<li>زیپ تازه را در همان پوشه استخراج کنید و همهٔ فایل‌ها را جایگزین کنید.</li>
+<li><bdi dir="ltr"><code>chrome://extensions</code></bdi> را باز کنید و روی تبلیغ‌شکن دکمهٔ <bdi dir="ltr">Reload</bdi> را بزنید.</li>
+</ol>
+<p>تنظیمات و آمار شما می‌مانند. برای به‌روزرسانی دکمهٔ <bdi dir="ltr">Remove</bdi> را نزنید: این دکمه تنظیمات شما را پاک می‌کند.</p>
+<p>تبلیغ‌شکن خودش را به‌روز نمی‌کند و کروم هم افزونه‌ای را که این‌طور نصب شده به‌روز نمی‌کند. فهرست‌هایش روزی یک بار خودشان به‌روز می‌شوند، مگر اینکه «به‌روزرسانی روزانهٔ فهرست‌ها» را در تنظیمات خاموش کرده باشید. پنجرهٔ کوچک افزونه و بخش «درباره» در تنظیمات می‌گویند چه وقت نسخهٔ تازه‌تری هست.</p>
+
+<h2>مرورگرهای دیگر</h2>
+<p>تبلیغ‌شکن در کروم آزموده شده. مرورگرهای دیگرِ مبتنی بر کرومیوم باید کار کنند، اما آزموده نشده‌اند. فایرفاکس هنوز پشتیبانی نمی‌شود.</p>
+</main>
+
+<footer>
+<p>بخشی از خانوادهٔ CyClone: <bdi dir="ltr"><a href="https://cyclone9.dev/cpab">cyclone9.dev/cpab</a></bdi></p>
+</footer>
+</div>
+</body>
+</html>

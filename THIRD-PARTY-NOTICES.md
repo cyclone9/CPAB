@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Third-party notices
 
-CPAB's own code is under GPL-3.0-or-later (see `LICENSE` and `NOTICE`). The work below ships inside the extension and keeps its own licence. The filter lists are also kept in the lists repository, https://github.com/cyclone9/CPAB-Lists, each snapshot as its own file with its source and licence.
+CPAB's own code is under GPL-3.0-or-later (see `LICENSE` and `NOTICE`). The work below ships inside the extension and keeps its own licence. The filter lists are also kept in the lists repository, https://github.com/cyclone9/CPAB-Lists, each snapshot as its own file with its source and licence. A package made with `npm run package` also holds a `SOURCES.md` that says which commit it was built from, where the source is and which files come from which list; the index files in `rules/` hold one labelled section per list, each under that list's licence.
 
 <!-- lists:start -->
 ## EasyList

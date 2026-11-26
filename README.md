@@ -2,7 +2,7 @@
 
 [English](README.md) | [فارسی](README.fa.md)
 
-Status: preview of `0.3.6`, installed through developer mode for now (no store, no release download yet). It blocks ads and trackers, closes ad tabs and windows that a page opens, hides pop-ups, overlays, chat bubbles and social media buttons inside pages, and hides leftover ad boxes, so some ads still show and a site may occasionally need pausing.
+Status: preview of `0.5.1`, installed through developer mode for now (no store, no release download yet). It blocks ads and trackers, closes ad tabs and windows that a page opens, hides pop-ups, overlays, chat bubbles and social media buttons inside pages, and hides leftover ad boxes, so some ads still show and a site may occasionally need pausing.
 
 The page stays, the ads go.
 
@@ -10,7 +10,7 @@ Free ad blocker. No data collected.
 
 ## What this version is
 
-`0.3.6` blocks ads, trackers and Iranian ad networks with rules converted from EasyList, EasyPrivacy, HaGeZi Multi Light (GPL-3.0-only, https://github.com/hagezi/dns-blocklists), AdGuard Base, AdGuard Popups (GPL-3.0, by AdGuard), AdGuard Widgets (GPL-3.0, by AdGuard), Fanboy's Social Blocking List (CC BY-SA 4.0, by The EasyList authors) and PersianBlocker. Warnings for harmful sites come from HaGeZi Threat Intelligence Feeds mini and uBlock filters - Badware risks (both GPL-3.0-only). The optional Adult sites block comes from HaGeZi NSFW (GPL-3.0-only). It hides leftover ad boxes, pop-ups, overlays, newsletter or notification prompts, chat and support bubbles, and social media and share buttons on the page, and gives back scrolling on sites where the list says how. It also closes tabs and windows that ads open from a page. Tabs you open yourself stay. Hiding needs it to work on the pages you open, so it asks for access to all sites. Closing needs it to see new tabs, and Chrome words that as "Read your browsing history". That warning is expected. Page contents and what it sees stay in your browser. The converter isn't complete yet: regex rules aren't converted, so some ads still show and now and then a page breaks, for example inside embedded frames. If that happens, pause the extension on that site from the toolbar popup.
+`0.5.1` blocks ads, trackers and Iranian ad networks with rules converted from EasyList, EasyPrivacy, HaGeZi Multi Light (GPL-3.0-only, https://github.com/hagezi/dns-blocklists), AdGuard Base, AdGuard Popups (GPL-3.0, by AdGuard), AdGuard Widgets (GPL-3.0, by AdGuard), Fanboy's Social Blocking List (CC BY-SA 4.0, by The EasyList authors) and PersianBlocker. Warnings for harmful sites come from HaGeZi Threat Intelligence Feeds mini and uBlock filters - Badware risks (both GPL-3.0-only). The optional Adult sites block comes from HaGeZi NSFW (GPL-3.0-only). It hides leftover ad boxes, pop-ups, overlays, newsletter or notification prompts, chat and support bubbles, and social media and share buttons on the page, and gives back scrolling on sites where the list says how. It also closes tabs and windows that ads open from a page. Tabs you open yourself stay. Hiding needs it to work on the pages you open, so it asks for access to all sites. Closing needs it to see new tabs, and Chrome words that as "Read your browsing history". That warning is expected. Page contents and what it sees stay in your browser. The converter isn't complete yet: regex rules aren't converted, so some ads still show and now and then a page breaks, for example inside embedded frames. If that happens, pause the extension on that site from the toolbar popup.
 
 The main switch and the switches for each group turn the rules on and off. The toolbar icon and the popup show how many items were blocked on the current page, with a count for each group and a "Your sites" line for sites you blocked yourself. In Settings you can add your own blocked sites, and CPAB blocks them and their subdomains everywhere, showing its own blocked page that says you blocked them instead of Chrome's error page. Allowed addresses works the other way: requests to an address you add, and its subdomains, are never blocked by the lists, on any site, though Blocked sites, Harmful sites and Adult sites stay blocked. A Recommended exceptions switch, on by default, adds a short list that CPAB keeps for sites that break otherwise. The blocked, paused and allowed lists each have a search box. Settings shows each list's rule count and date, and Sources and credits names the authors, licence and date of every list. You can also change the language and theme. Your choices are saved in your browser. A welcome page opens once after you install it, and About in Settings can open it again. Statistics in Settings counts what was blocked in this browser today, yesterday, over the last 7 days and over the last 30 days, harmful-site warnings included. Daily totals stay on your device for 30 days, incognito windows aren't counted, and Clear statistics empties them. Top 5 sites, off by default, lists the 5 sites with the most blocks over the last 14 days. To count, CPAB asks for the `webRequest` permission. It only observes, and Chrome shows no new warning for it.
 
@@ -22,20 +22,22 @@ Once a day CPAB downloads new list data from https://cpab.cyclone9.dev/, where a
 
 Report this site, a button in the toolbar popup, opens a new issue in https://github.com/cyclone9/CPAB-Lists on github.com. The address carries the site's name, CPAB's and Chrome's versions and the lists that are on, and the popup shows that exact text first. Nothing is sent until you press Open on GitHub, and even then GitHub receives the text when the tab opens, whether or not you submit. Reports are public. Copy puts the same text on your clipboard instead.
 
-## Load it in Chrome
+Hide part of the page, in the toolbar popup, lets you click a part of a page, check what it matches and hide it on that site from then on; Hidden parts in Settings lists what you hid, with Remove. My rules in Settings takes your own rules, one per line, with Export and Import. For an ad or an ad blocker warning that hiding can't remove, CPAB can run a few small scripts of its own on a site its own rules name; the list names no site yet, and list updates never carry scripts. Details in the popup shows how many items each list blocked on the current page and which addresses were blocked in this browser. They are kept in memory only, until the tab opens another page. The data-leak notice also uses Leakfa's list of breached Iranian sites (MIT, https://github.com/Leakfarsi/Leakfa-Alert) as a separate line. The Recommended exceptions switch also keeps the Crisp and Freshchat support chats working. The website at https://cpab.cyclone9.dev/ says the same in English and Persian.
 
-You need Node.js 24 or newer.
+## Install
+
+CPAB isn't in the Chrome Web Store and there is no public release yet, so there is no zip to download. Build it from the source (Node.js 24 or newer):
 
 ```
 npm test
-npm run lists
 npm run build
+npm run package
 ```
 
-The build needs the lists. `npm run lists` fetches them to your machine, and that is also how the PersianBlocker list gets in.
+`npm run build` writes the `dist/` folder. `npm run package` builds it clean and writes a zip of it, with a `SOURCES.md` that names the commit and the lists behind each file. The list snapshots are in the repository, so the build needs no download. `npm run lists` refreshes them, and a refreshed build no longer matches the commit.
 
-Then open `chrome://extensions`, turn on Developer mode, choose Load unpacked, and select the `dist/` folder. To use CPAB in incognito windows, also turn on Allow in Incognito on CPAB's details page in `chrome://extensions`.
+The install guide, https://cpab.cyclone9.dev/install/, has the steps for Chrome on Windows: unzip to a folder that stays, then in `chrome://extensions` turn on Developer mode and choose Load unpacked. To load `dist/` directly, choose that folder instead. To use CPAB in incognito windows, also turn on Allow in Incognito on CPAB's details page.
 
 ## Licence
 
-GPL-3.0-or-later, see `LICENSE`. The names and logos are not covered by that licence: see `NOTICE`. Third-party material is listed in `THIRD-PARTY-NOTICES.md`.
+GPL-3.0-or-later, see `LICENSE`. The names and logos are not covered by that licence: see `NOTICE`. Third-party material is listed in `THIRD-PARTY-NOTICES.md`. A package made with `npm run package` also holds a `SOURCES.md`, which says which commit it was built from, where the source is and which files come from which list.
