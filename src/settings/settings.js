@@ -4,8 +4,18 @@ import { EXCEPTIONS_FILE } from '../shared/blocking.js';
 import { recentChangelog } from '../shared/changelog.js';
 import { addSite, findOverlap, normalizeDomain } from '../shared/domains.js';
 import { HIDDEN_KEY, normalizeHidden, removeHidden } from '../shared/hidden.js';
+import {
+  MAX_IMPORT_BYTES,
+  MAX_MY_RULES,
+  exportFileName,
+  exportRules,
+  formatMyRules,
+  mergeImport,
+  readImport,
+  saveMyRules,
+} from '../shared/my-rules.js';
 import { applyPage, fillWithDomains, fillWithLatin } from '../shared/page.js';
-import { PAGE_SIZE, searchSites } from '../shared/site-search.js';
+import { PAGE_SIZE, searchSites, textMatches } from '../shared/site-search.js';
 import { STATS_KEY, loadStats, onStatsChange, statsTotals, topSites } from '../shared/stats.js';
 import { RELEASE_URL, UPDATE_BASE } from '../shared/update-source.js';
 import { UPDATE_KEY, isHostList, newerVersion } from '../shared/updates.js';
@@ -95,6 +105,41 @@ let hiddenLimit = PAGE_SIZE;
 let checkAnswer = null;
 let statsCleared = null;
 let language = 'en';
+// My rules: the box keeps what the person is typing until it is saved. The answer is the last Save's:
+// { saved } or { title, errors }.
+let myRulesDirty = false;
+let myRulesAnswer = null;
+// The last file read for import: { data } waiting for confirmation, { error } or { status }.
+let importAnswer = null;
+
+const RULE_ERRORS = {
+  format: 'myRulesErrorFormat',
+  regex: 'myRulesErrorRegex',
+  options: 'myRulesErrorOptions',
+  exception: 'myRulesErrorException',
+  procedural: 'myRulesErrorProcedural',
+  generic: 'myRulesErrorGeneric',
+  host: 'myRulesErrorHost',
+  selector: 'myRulesErrorSelector',
+  conflict: 'myRulesErrorConflict',
+  full: 'myRulesErrorFull',
+};
+const IMPORT_ERRORS = {
+  tooBig: 'importErrorTooBig',
+  notCpab: 'importErrorNotCpab',
+  version: 'importErrorVersion',
+  invalid: 'importErrorInvalid',
+  read: 'importErrorRead',
+  save: 'saveError',
+};
+const IMPORT_COUNTS = [
+  ['myRules', 'importCountMyRules'],
+  ['pausedSites', 'importCountPaused'],
+  ['blockedSites', 'importCountBlocked'],
+  ['allowedSites', 'importCountAllowed'],
+  ['hiddenElements', 'importCountHidden'],
+];
+const MAX_RULE_SHOWN = 80;
 
 function renderError(sites) {
   const { errorLine, input, error } = sites;
@@ -172,6 +217,110 @@ function renderHidden() {
   byId('hidden-count').textContent = format(language, 'searchCount', { shown: formatNumber(language, shown.length), total: formatNumber(language, total) });
   byId('hidden-show-more').hidden = more === 0;
   byId('hidden-show-more').textContent = format(language, 'searchShowMore', { count: formatNumber(language, more) });
+}
+
+function renderMyRules() {
+  const text = byId('my-rules-text');
+  if (!myRulesDirty) text.value = formatMyRules(settings.myRules);
+  const saved = myRulesAnswer?.saved;
+  byId('my-rules-status').textContent = saved
+    ? [format(language, 'myRulesSaved', { count: formatNumber(language, saved.count) }),
+      ...(saved.allowed || saved.hidden
+        ? [format(language, 'myRulesMoved', { allowed: formatNumber(language, saved.allowed), hidden: formatNumber(language, saved.hidden) })]
+        : [])].join(' ')
+    : '';
+  const box = byId('my-rules-errors');
+  box.hidden = !myRulesAnswer?.title;
+  text.toggleAttribute('aria-invalid', false);
+  if (box.hidden) return;
+  if (myRulesAnswer.errors.length) text.setAttribute('aria-invalid', 'true');
+  byId('my-rules-errors-title').textContent = format(language, myRulesAnswer.title, { count: formatNumber(language, MAX_MY_RULES) });
+  byId('my-rules-error-list').replaceChildren(...myRulesAnswer.errors.map(({ line, code, text: rule }) => {
+    const item = document.createElement('li');
+    const reason = t(language, RULE_ERRORS[code]);
+    const shown = rule.length > MAX_RULE_SHOWN ? `${rule.slice(0, MAX_RULE_SHOWN)}…` : rule;
+    fillWithDomains(item, t(language, 'myRulesErrorLine').replace('{reason}', () => reason), { line: formatNumber(language, line), rule: shown });
+    return item;
+  }));
+}
+
+function renderImport() {
+  const status = byId('import-status');
+  const data = importAnswer?.data;
+  status.textContent = importAnswer?.error ? t(language, IMPORT_ERRORS[importAnswer.error]) : importAnswer?.status ? t(language, importAnswer.status) : '';
+  status.className = importAnswer?.error ? 'error' : 'small muted';
+  byId('import-preview').hidden = !data;
+  if (!data) return;
+  const { added, skipped } = mergeImport(settings, hidden, data);
+  const counts = IMPORT_COUNTS.filter(([key]) => added[key] > 0);
+  byId('import-counts').replaceChildren(...(counts.length
+    ? counts.map(([key, label]) => Object.assign(document.createElement('li'), { textContent: format(language, label, { count: formatNumber(language, added[key]) }) }))
+    : [Object.assign(document.createElement('li'), { textContent: t(language, 'importNothing') })]));
+  byId('import-skipped').hidden = !skipped;
+  byId('import-skipped').textContent = format(language, 'importSkipped', { count: formatNumber(language, skipped) });
+  byId('import-confirm').hidden = !counts.length;
+}
+
+// The settings search reads the labels already on the page, so it always matches the language shown.
+// An option is a row's title (with its description), a field's label, a subheading or a section button.
+const SEARCH_OPTIONS = '.row-title, .add-label, .subheading, .stats-clear > button[data-t]';
+let searchResults = [];
+
+function settingsSearchResults(query) {
+  return [...document.querySelectorAll('main .section')].map((section) => {
+    const title = section.querySelector('h2').textContent;
+    const options = [...section.querySelectorAll(SEARCH_OPTIONS)]
+      // Rows in a closed list panel count, since going to one opens it; anything else hidden doesn't.
+      .filter((element) => !element.closest('[hidden]:not(.lists)'))
+      .filter((element) => textMatches(`${element.textContent} ${element.closest('.row')?.querySelector('.row-desc')?.textContent ?? ''}`, query));
+    return { section, title, options, titleMatches: textMatches(title, query) };
+  }).filter(({ options, titleMatches }) => titleMatches || options.length);
+}
+
+function renderSettingsSearch() {
+  const input = byId('settings-search');
+  input.setAttribute('aria-label', t(language, 'settingsSearch'));
+  input.placeholder = t(language, 'settingsSearch');
+  const query = input.value.trim();
+  searchResults = query ? settingsSearchResults(query) : [];
+  nav.hidden = Boolean(query);
+  byId('settings-results').hidden = !query;
+  const count = searchResults.reduce((total, { options, titleMatches }) => total + options.length + (titleMatches && !options.length ? 1 : 0), 0);
+  byId('settings-search-status').textContent = !query ? '' : count ? format(language, 'settingsSearchCount', { count: formatNumber(language, count) }) : t(language, 'settingsSearchNone');
+  byId('settings-results').replaceChildren(...searchResults.map(({ section, title, options }) => {
+    const item = document.createElement('li');
+    item.append(Object.assign(document.createElement('a'), { href: `#${section.id}`, textContent: title }));
+    if (options.length) {
+      const list = document.createElement('ul');
+      list.append(...options.map((option) => {
+        const line = document.createElement('li');
+        const button = Object.assign(document.createElement('button'), { type: 'button' });
+        // List titles are English inside a Persian page, as on their own rows.
+        button.append(Object.assign(document.createElement('bdi'), { dir: option.dir || 'auto', textContent: option.textContent }));
+        button.addEventListener('click', () => goToSetting(option));
+        line.append(button);
+        return line;
+      }));
+      item.append(list);
+    }
+    return item;
+  }));
+}
+
+// Scrolls to the option, opens its list panel if it is in one, moves focus to its control and marks it for a moment.
+function goToSetting(option) {
+  const panel = option.closest('.lists[hidden]');
+  if (panel) document.querySelector(`[aria-controls="${panel.id}"]`).click();
+  const box = option.closest('.row, .add, .stats-clear') ?? option;
+  let control = option.matches('button') ? option : box.querySelector('input:checked, input, textarea');
+  if (!control) {
+    option.tabIndex = -1;
+    control = option;
+  }
+  box.scrollIntoView({ block: 'center' });
+  control.focus({ preventScroll: true });
+  box.classList.add('is-found');
+  setTimeout(() => box.classList.remove('is-found'), 2000);
 }
 
 const inGroup = (group) => (lists ?? []).filter((list) => list.group === group);
@@ -468,6 +617,9 @@ function render() {
     renderError(sites);
   }
   renderHidden();
+  renderMyRules();
+  renderImport();
+  renderSettingsSearch();
 }
 
 async function save(change) {
@@ -609,6 +761,88 @@ byId('hidden-list').addEventListener('click', async (event) => {
   (buttons[Math.min(index, buttons.length - 1)] ?? byId('hidden-search')).focus();
 });
 
+byId('settings-search').addEventListener('input', renderSettingsSearch);
+byId('settings-search').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && event.target.value) {
+    event.preventDefault();
+    event.target.value = '';
+    renderSettingsSearch();
+  } else if (event.key === 'Enter' && searchResults.length) {
+    event.preventDefault();
+    const [{ section, options }] = searchResults;
+    goToSetting(options[0] ?? section.querySelector('h2'));
+  }
+});
+
+byId('my-rules-text').addEventListener('input', () => {
+  myRulesDirty = true;
+});
+
+byId('my-rules-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  try {
+    const { [HIDDEN_KEY]: stored } = await chrome.storage.local.get(HIDDEN_KEY);
+    const result = saveMyRules(settings, stored, byId('my-rules-text').value);
+    if (result.limit) {
+      myRulesAnswer = { title: 'myRulesLimit', errors: [] };
+    } else if (result.errors.length) {
+      myRulesAnswer = { title: 'myRulesNotSaved', errors: result.errors };
+    } else {
+      settings = await updateSettings(result.patch);
+      if (result.moved.hidden) await chrome.storage.local.set({ [HIDDEN_KEY]: result.hidden });
+      myRulesDirty = false;
+      myRulesAnswer = { saved: { count: settings.myRules.length, ...result.moved } };
+    }
+  } catch {
+    myRulesAnswer = { title: 'saveError', errors: [] };
+  }
+  render();
+});
+
+// A download from a blob address: no permission, and the file never leaves the device.
+byId('export-rules').addEventListener('click', () => {
+  const file = new Blob([JSON.stringify(exportRules(settings, hidden), null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(file);
+  Object.assign(document.createElement('a'), { href: url, download: exportFileName(new Date()) }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+});
+
+byId('import-rules').addEventListener('click', () => byId('import-file').click());
+
+byId('import-file').addEventListener('change', async (event) => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  try {
+    importAnswer = readImport(file.size > MAX_IMPORT_BYTES ? '' : await file.text(), file.size);
+  } catch {
+    importAnswer = { error: 'read' };
+  }
+  renderImport();
+});
+
+// Merged again against the lists as they are now, in case they changed while the preview was open.
+byId('import-confirm').addEventListener('click', async () => {
+  const { data } = importAnswer;
+  try {
+    const { [HIDDEN_KEY]: stored } = await chrome.storage.local.get(HIDDEN_KEY);
+    let merged;
+    settings = await updateSettings((current) => (merged = mergeImport(current, stored, data)).patch);
+    if (merged.added.hiddenElements) await chrome.storage.local.set({ [HIDDEN_KEY]: merged.hidden });
+    importAnswer = { status: 'importDone' };
+  } catch {
+    importAnswer = { error: 'save' };
+  }
+  render();
+  byId('import-rules').focus();
+});
+
+byId('import-cancel').addEventListener('click', () => {
+  importAnswer = null;
+  renderImport();
+  byId('import-rules').focus();
+});
+
 const links = new Map([...nav.querySelectorAll('a')].map((link) => [link.hash.slice(1), link]));
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
@@ -645,6 +879,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes[HIDDEN_KEY]) return;
   hidden = normalizeHidden(changes[HIDDEN_KEY].newValue);
   renderHidden();
+  renderImport();
 });
 
 onRulesetProblemsChange((next) => {

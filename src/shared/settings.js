@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { normalizeDomain } from './domains.js';
+import { MAX_MY_RULES } from './my-rules.js';
 
 const STORAGE_KEY = 'settings';
 const PROBLEMS_KEY = 'rulesetProblems';
@@ -31,6 +32,8 @@ export const DEFAULTS = Object.freeze({
   pausedSites: Object.freeze([]),
   blockedSites: Object.freeze([]),
   allowedSites: Object.freeze([]),
+  // My rules' block rules, as hosts.
+  myRules: Object.freeze([]),
   recommendedExceptions: true,
   // The data-leak notice (PRD D14). It only informs, so it answers to its own switch alone.
   dataLeak: true,
@@ -81,6 +84,7 @@ export function normalizeSettings(stored) {
     pausedSites: siteList(value.pausedSites),
     blockedSites: siteList(value.blockedSites),
     allowedSites: siteList(value.allowedSites),
+    myRules: siteList(value.myRules).slice(0, MAX_MY_RULES),
     recommendedExceptions: flag(value.recommendedExceptions, DEFAULTS.recommendedExceptions),
     dataLeak: flag(value.dataLeak, DEFAULTS.dataLeak),
     statsDaily: flag(value.statsDaily, DEFAULTS.statsDaily),

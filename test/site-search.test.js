@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PAGE_SIZE, searchSites } from '../src/shared/site-search.js';
+import { PAGE_SIZE, searchSites, textMatches } from '../src/shared/site-search.js';
 
 const many = Array.from({ length: 340 }, (_, index) => `site${index}.example`);
 
@@ -42,4 +42,14 @@ test('a short list has no paging, and the order stays as stored', () => {
   const domains = ['b.com', 'a.com', 'c.com'];
   assert.deepEqual(searchSites(domains, ''), { shown: domains, matched: 3, total: 3, more: 0 });
   assert.deepEqual(searchSites([], 'a'), { shown: [], matched: 0, total: 0, more: 0 });
+});
+
+test('the settings search ignores case, spaces, ZWNJ and Arabic letter forms', () => {
+  assert.equal(textMatches('Allowed addresses', 'ALLOWED'), true);
+  assert.equal(textMatches('Allowed addresses', 'alloweda'), true);
+  assert.equal(textMatches('سایت‌های مسدودشده', 'سایتهای'), true);
+  assert.equal(textMatches('سایت‌های مسدودشده', 'سایت های'), true);
+  assert.equal(textMatches('تنظیمات کلی', 'كلي'), true);
+  assert.equal(textMatches('Statistics', 'stats'), false);
+  assert.equal(textMatches('Statistics', '   '), false);
 });

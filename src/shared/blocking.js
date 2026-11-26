@@ -23,6 +23,11 @@ export const ALLOWED_RULE_ID = 3;
 export const EXCEPTIONS_RULE_ID = 4;
 const ALLOWED_PRIORITY = 2;
 
+// My rules' block rules sit with the lists' own blocks, so a pause, an allowed address or the
+// recommended exceptions lift them, as they lift a list's. All of them are one rule.
+export const MY_RULES_RULE_ID = 6;
+const MY_RULES_PRIORITY = 1;
+
 // Harmful sites warn above all of those, so neither a pause nor an allowed address lifts a warning.
 // Continue once is a session rule for one tab, just above the warning. Adult sites sit above both, so
 // Continue once on a host that is on both kinds of list never opens it, and such a host always shows
@@ -48,7 +53,7 @@ const DYNAMIC_RULESET = '_dynamic';
 // Block rule ids stay below this and allow rule ids above it, in every static ruleset.
 export const ALLOW_RULE_ID_BASE = 1000000;
 
-// Dynamic rule ids: the person's own rules stay under 1,000 (today 1 to 5). A list updated from
+// Dynamic rule ids: the person's own rules stay under 1,000 (today 1 to 6). A list updated from
 // cpab.cyclone9.dev runs as a dynamic copy in a range of its own, from its place in RULESET_IDS: block
 // rules at base + 1 and up, allow rules at base + 50,001 and up.
 export const OWN_RULE_ID_MAX = 999;
@@ -119,6 +124,17 @@ export function blockedRules(settings, redirect) {
   }];
 }
 
+// Follows the master switch, like the lists.
+export function myRulesRules(settings) {
+  if (!settings.master || !settings.myRules.length) return [];
+  return [{
+    id: MY_RULES_RULE_ID,
+    priority: MY_RULES_PRIORITY,
+    action: { type: 'block' },
+    condition: { requestDomains: [...settings.myRules], resourceTypes: ALL_RESOURCE_TYPES.filter((type) => type !== 'main_frame') },
+  }];
+}
+
 // The addresses never blocked: the person's own, then the recommended exceptions while their switch is on.
 export function allowedDomains(settings, exceptions) {
   return [...settings.allowedSites, ...(settings.recommendedExceptions ? exceptions : [])];
@@ -155,7 +171,7 @@ function matchedList({ rulesetId, ruleId }) {
   if (rulesetId !== DYNAMIC_RULESET) return { ruleset: rulesetId, block: ruleId <= ALLOW_RULE_ID_BASE };
   const list = dynamicRuleList(ruleId);
   if (list) return { ruleset: list.ruleset, block: !list.allow };
-  return { ruleset: DYNAMIC_RULESET, block: ruleId === BLOCKED_RULE_ID };
+  return { ruleset: DYNAMIC_RULESET, block: ruleId === BLOCKED_RULE_ID || ruleId === MY_RULES_RULE_ID };
 }
 
 // getMatchedRules also reports allow rules and the pause rule, which block nothing. Adult sites never

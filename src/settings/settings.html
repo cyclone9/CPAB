@@ -15,6 +15,11 @@
   <div class="layout">
     <aside class="side">
       <img class="logo" data-logo alt="" width="134" height="29">
+      <div class="settings-search" role="search">
+        <input id="settings-search" class="field" type="search" autocomplete="off" spellcheck="false" aria-controls="settings-results" aria-describedby="settings-search-status">
+        <p id="settings-search-status" class="settings-search-status small muted" role="status" aria-live="polite"></p>
+        <ul id="settings-results" class="settings-results" hidden></ul>
+      </div>
       <nav id="nav" class="nav" data-label-key="navLabel">
         <a href="#blocking" data-t="sectionBlocking"></a>
         <a href="#protection" data-t="sectionProtection"></a>
@@ -22,6 +27,7 @@
         <a href="#blocked-sites" data-t="sectionBlockedSites"></a>
         <a href="#allowed" data-t="sectionAllowed"></a>
         <a href="#hidden" data-t="sectionHidden"></a>
+        <a href="#my-rules" data-t="sectionMyRules"></a>
         <a href="#statistics" data-t="sectionStats"></a>
         <a href="#updates" data-t="sectionUpdates"></a>
         <a href="#appearance" data-t="sectionAppearance"></a>
@@ -287,6 +293,52 @@
           <div id="hidden-empty" class="empty">
             <p class="empty-title" data-t="hiddenEmptyTitle"></p>
             <p class="small muted" data-t="hiddenEmptyHint"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="my-rules" class="section">
+        <h2 data-t="sectionMyRules"></h2>
+        <p class="intro" data-t="myRulesIntro"></p>
+
+        <div class="panel">
+          <form id="my-rules-form" class="my-rules" novalidate>
+            <label class="add-label small" for="my-rules-text" data-t="myRulesLabel"></label>
+            <textarea id="my-rules-text" class="field my-rules-text" dir="ltr" rows="8" autocomplete="off" spellcheck="false" placeholder="||ads.example.com^" aria-describedby="my-rules-examples my-rules-errors"></textarea>
+            <dl id="my-rules-examples" class="my-rules-examples small">
+              <dt><code dir="ltr">||ads.example.com^</code></dt><dd class="muted" data-t="myRulesExampleBlock"></dd>
+              <dt><code dir="ltr">@@||cdn.example.com^</code></dt><dd class="muted" data-t="myRulesExampleAllow"></dd>
+              <dt><code dir="ltr">example.com##.banner</code></dt><dd class="muted" data-t="myRulesExampleHide"></dd>
+              <dt><code dir="ltr">! note</code></dt><dd class="muted" data-t="myRulesExampleComment"></dd>
+            </dl>
+            <div class="stats-clear">
+              <button class="button button-primary" type="submit" data-t="myRulesSave"></button>
+              <p id="my-rules-status" class="small muted" role="status"></p>
+            </div>
+            <div id="my-rules-errors" class="error" role="alert" hidden>
+              <p id="my-rules-errors-title"></p>
+              <ul id="my-rules-error-list" class="my-rules-error-list"></ul>
+            </div>
+          </form>
+        </div>
+
+        <h3 class="subheading" data-t="transferHeading"></h3>
+        <p class="intro" data-t="transferIntro"></p>
+        <div class="panel transfer">
+          <div class="stats-clear">
+            <button id="export-rules" class="button" type="button" data-t="exportButton"></button>
+            <button id="import-rules" class="button" type="button" data-t="importButton"></button>
+            <input id="import-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="import-status" class="small muted" role="status"></p>
+          <div id="import-preview" class="import-preview" hidden>
+            <p data-t="importPreview"></p>
+            <ul id="import-counts" class="import-counts"></ul>
+            <p id="import-skipped" class="small muted" hidden></p>
+            <div class="stats-clear">
+              <button id="import-confirm" class="button button-primary" type="button" data-t="importConfirm"></button>
+              <button id="import-cancel" class="button button-quiet" type="button" data-t="importCancel"></button>
+            </div>
           </div>
         </div>
       </section>

@@ -16,3 +16,12 @@ export function searchSites(domains, query, limit = PAGE_SIZE) {
     more: Math.min(PAGE_SIZE, matches.length - shown.length),
   };
 }
+
+// Text as the settings search compares it: any case, Arabic letter forms as Persian ones, and no spaces
+// or ZWNJ, so «سایت‌ها», «سایت ها» and «سایتها» all match.
+const fold = (text) => String(text).toLocaleLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s‌]+/g, '');
+
+export function textMatches(text, query) {
+  const needle = fold(query);
+  return Boolean(needle) && fold(text).includes(needle);
+}

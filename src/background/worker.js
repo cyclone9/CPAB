@@ -8,9 +8,11 @@ import {
   BLOCKED_RULE_ID,
   EXCEPTIONS_FILE,
   EXCEPTIONS_RULE_ID,
+  MY_RULES_RULE_ID,
   PAUSED_RULE_ID,
   allowedRules,
   blockedRules,
+  myRulesRules,
   pausedRules,
   wantedRulesets,
 } from '../shared/blocking.js';
@@ -124,8 +126,13 @@ const packageJson = (path) => fetch(chrome.runtime.getURL(path)).then((response)
 async function applySiteRules(settings) {
   const { domains: exceptions } = await packageJson(EXCEPTIONS_FILE);
   await dnr.updateDynamicRules({
-    removeRuleIds: [PAUSED_RULE_ID, BLOCKED_RULE_ID, BLOCKED_PAGE_RULE_ID, ALLOWED_RULE_ID, EXCEPTIONS_RULE_ID],
-    addRules: [...pausedRules(settings.pausedSites), ...blockedRules(settings, ownBlockedRedirect(chrome.runtime.id)), ...allowedRules(settings, exceptions)],
+    removeRuleIds: [PAUSED_RULE_ID, BLOCKED_RULE_ID, BLOCKED_PAGE_RULE_ID, ALLOWED_RULE_ID, EXCEPTIONS_RULE_ID, MY_RULES_RULE_ID],
+    addRules: [
+      ...pausedRules(settings.pausedSites),
+      ...blockedRules(settings, ownBlockedRedirect(chrome.runtime.id)),
+      ...allowedRules(settings, exceptions),
+      ...myRulesRules(settings),
+    ],
   });
 }
 
