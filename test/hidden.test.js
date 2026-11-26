@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_SELECTORS_PER_SITE, addHidden, hiddenSelectorProblem, normalizeHidden, removeHidden } from '../src/shared/hidden.js';
+import { MAX_SELECTORS_PER_SITE, addHidden, hiddenSelectorProblem, normalizeHidden, removeHidden, removeHiddenSite } from '../src/shared/hidden.js';
 
 test('picked selectors pass, whatever the picker builds', () => {
   for (const selector of ['#ad-box', 'div.banner.top', 'main > div:nth-of-type(3) > aside', '#\\31 23', '.md\\:flex > span']) {
@@ -45,5 +45,13 @@ test('removing drops the selector, and the site with its last one', () => {
   assert.deepEqual(removeHidden(stored, 'a.com', '#x'), { 'a.com': ['#y'], 'b.com': ['#z'] });
   assert.deepEqual(removeHidden(stored, 'b.com', '#z'), { 'a.com': ['#x', '#y'] });
   assert.deepEqual(removeHidden(stored, 'c.com', '#z'), stored);
+  assert.deepEqual(stored, { 'a.com': ['#x', '#y'], 'b.com': ['#z'] }, 'the stored map is never changed in place');
+});
+
+test('removing a site drops all its selectors and leaves the other sites', () => {
+  const stored = { 'a.com': ['#x', '#y'], 'b.com': ['#z'] };
+  assert.deepEqual(removeHiddenSite(stored, 'a.com'), { 'b.com': ['#z'] });
+  assert.deepEqual(removeHiddenSite(stored, 'c.com'), stored);
+  assert.deepEqual(removeHiddenSite({ 'a.com': ['#x'] }, 'a.com'), {});
   assert.deepEqual(stored, { 'a.com': ['#x', '#y'], 'b.com': ['#z'] }, 'the stored map is never changed in place');
 });

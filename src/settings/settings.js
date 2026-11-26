@@ -3,7 +3,7 @@ import { format, formatDate, formatDateTime, formatNumber, t } from '../i18n/i18
 import { EXCEPTIONS_FILE } from '../shared/blocking.js';
 import { recentChangelog } from '../shared/changelog.js';
 import { addSite, findOverlap, normalizeDomain } from '../shared/domains.js';
-import { HIDDEN_KEY, normalizeHidden, removeHidden } from '../shared/hidden.js';
+import { HIDDEN_KEY, normalizeHidden, removeHidden, removeHiddenSite } from '../shared/hidden.js';
 import {
   MAX_IMPORT_BYTES,
   MAX_MY_RULES,
@@ -101,6 +101,8 @@ let stats = await loadStats().catch(() => ({ days: {} }));
 let update = await chrome.storage.local.get(UPDATE_KEY).then((stored) => stored[UPDATE_KEY] ?? null, () => null);
 let hidden = await chrome.storage.local.get(HIDDEN_KEY).then((stored) => normalizeHidden(stored[HIDDEN_KEY]), () => ({}));
 let hiddenLimit = PAGE_SIZE;
+// The site whose Remove all waits for its confirmation, or null.
+let hiddenAsking = null;
 // What Check now last answered: 'checking', 'wait', 'unavailable' or null.
 let checkAnswer = null;
 let statsCleared = null;
@@ -194,6 +196,16 @@ function renderHidden() {
     const item = document.createElement('li');
     const name = Object.assign(document.createElement('p'), { className: 'hidden-site' });
     name.append(Object.assign(document.createElement('bdi'), { dir: 'ltr', textContent: site }));
+    const head = Object.assign(document.createElement('div'), { className: 'hidden-head' });
+    head.append(name);
+    if (hiddenAsking !== site) {
+      const removeAll = Object.assign(document.createElement('button'), { type: 'button', className: 'button button-quiet', textContent: t(language, 'hiddenRemoveAll') });
+      removeAll.setAttribute('aria-label', format(language, 'hiddenRemoveAllLabel', { domain: site }));
+      removeAll.dataset.removeAll = site;
+      const actions = Object.assign(document.createElement('div'), { className: 'site-actions' });
+      actions.append(removeAll);
+      head.append(actions);
+    }
     const selectors = Object.assign(document.createElement('ul'), { className: 'hidden-selectors' });
     selectors.append(...hidden[site].map((selector) => {
       const line = document.createElement('li');
@@ -205,7 +217,22 @@ function renderHidden() {
       line.append(Object.assign(document.createElement('code'), { dir: 'ltr', textContent: selector }), actions);
       return line;
     }));
-    item.append(name, selectors);
+    item.append(head);
+    if (hiddenAsking === site) {
+      const ask = Object.assign(document.createElement('div'), { className: 'hidden-ask' });
+      const question = Object.assign(document.createElement('p'), { id: 'hidden-ask-text' });
+      fillWithDomains(question, t(language, 'hiddenRemoveAllAsk'), { domain: site });
+      const buttons = Object.assign(document.createElement('div'), { className: 'stats-clear' });
+      const confirm = Object.assign(document.createElement('button'), { type: 'button', className: 'button button-primary', textContent: t(language, 'hiddenRemoveAll') });
+      confirm.setAttribute('aria-describedby', question.id);
+      confirm.dataset.confirmAll = site;
+      const cancel = Object.assign(document.createElement('button'), { type: 'button', className: 'button button-quiet', textContent: t(language, 'hiddenRemoveAllCancel') });
+      cancel.dataset.cancelAll = site;
+      buttons.append(confirm, cancel);
+      ask.append(question, buttons);
+      item.append(ask);
+    }
+    item.append(selectors);
     return item;
   }));
   byId('hidden-empty').hidden = total > 0;
@@ -747,7 +774,43 @@ byId('hidden-show-more').addEventListener('click', () => {
   renderHidden();
   byId('hidden-list').children[before]?.querySelector('button')?.focus();
 });
+function cancelRemoveAll() {
+  const site = hiddenAsking;
+  hiddenAsking = null;
+  renderHidden();
+  byId('hidden-list').querySelector(`button[data-remove-all="${CSS.escape(site)}"]`)?.focus();
+}
+byId('hidden-list').addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !hiddenAsking) return;
+  event.preventDefault();
+  cancelRemoveAll();
+});
 byId('hidden-list').addEventListener('click', async (event) => {
+  const ask = event.target.closest('button[data-remove-all]');
+  if (ask) {
+    hiddenAsking = ask.dataset.removeAll;
+    renderHidden();
+    byId('hidden-list').querySelector('button[data-confirm-all]')?.focus();
+    return;
+  }
+  if (event.target.closest('button[data-cancel-all]')) return cancelRemoveAll();
+  const confirm = event.target.closest('button[data-confirm-all]');
+  if (confirm) {
+    const site = confirm.dataset.confirmAll;
+    const index = [...byId('hidden-list').children].indexOf(confirm.closest('#hidden-list > li'));
+    const { [HIDDEN_KEY]: stored } = await chrome.storage.local.get(HIDDEN_KEY);
+    hidden = removeHiddenSite(stored, site);
+    hiddenAsking = null;
+    await chrome.storage.local.set({ [HIDDEN_KEY]: hidden });
+    renderHidden();
+    // The next site takes the removed one's place; with none after it, focus goes to the search, or the heading once the list is empty.
+    const next = byId('hidden-list').children[index]?.querySelector('button');
+    const search = byId('hidden-search');
+    const heading = byId('hidden').querySelector('h2');
+    heading.tabIndex = -1;
+    (next ?? (search.closest('.search').hidden ? heading : search)).focus();
+    return;
+  }
   const button = event.target.closest('button[data-selector]');
   if (!button) return;
   const { site, selector } = button.dataset;

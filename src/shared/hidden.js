@@ -47,3 +47,8 @@ export function removeHidden(stored, site, selector) {
   else delete hidden[site];
   return hidden;
 }
+
+export function removeHiddenSite(stored, site) {
+  const { [site]: _removed, ...hidden } = normalizeHidden(stored);
+  return hidden;
+}

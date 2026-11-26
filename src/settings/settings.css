@@ -208,6 +208,9 @@ label.row-list.is-later:hover { background: transparent; }
 .hidden-list > li { padding-block: 0.625rem 0.375rem; padding-inline: 1.125rem 0.625rem; }
 .hidden-list > li + li { border-block-start: 1px solid var(--line); }
 .hidden-site { font-weight: 500; overflow-wrap: anywhere; }
+.hidden-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.hidden-ask { padding-block: 0.25rem 0.625rem; }
+.hidden-ask .stats-clear { margin-block-start: 0.5rem; }
 .hidden-selectors li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .hidden-selectors code {
   min-inline-size: 0;
