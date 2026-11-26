@@ -6,6 +6,16 @@ const SHOWN_VERSIONS = 3;
 
 export const CHANGELOG = Object.freeze([
   {
+    version: '0.5.0',
+    date: '2026-11-26',
+    en: [
+      'CPAB\'s website now says, in English and Persian, what CPAB does, how it keeps your browsing on your device, and where its source code and lists are. The site loads nothing from anywhere else.',
+    ],
+    fa: [
+      'وب‌سایت تبلیغ‌شکن حالا به فارسی و انگلیسی می‌گوید تبلیغ‌شکن چه می‌کند، چطور مرور شما را روی دستگاه خودتان نگه می‌دارد و کد منبع و فهرست‌هایش کجاست. این سایت چیزی را از جای دیگری بار نمی‌کند.',
+    ],
+  },
+  {
     version: '0.4.3',
     date: '2026-11-26',
     en: [

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Writes the site for cpab.cyclone9.dev from a finished build: every list's data under data/v1/lists/,
+// Writes the site for cpab.cyclone9.dev from a finished build: the pages in site/, every list's data under data/v1/lists/,
 // the snapshots it was built from under data/v1/sources/, and data/v1/version.json with a detached
 // Ed25519 signature in data/v1/version.sig. Run after npm run build.
 //
@@ -158,6 +158,13 @@ function prepareOut(out) {
   return target;
 }
 
+// The pages and their assets go to the top of the output; data/ and CNAME belong to the script.
+export function copySite(target, siteDir = join(root, 'site')) {
+  const taken = readdirSync(siteDir).filter((name) => name === 'CNAME' || name === 'data');
+  if (taken.length) fail(`site/ must not hold ${taken.join(' or ')}: the script writes those`);
+  cpSync(siteDir, target, { recursive: true });
+}
+
 export function publish({ out, baseline, unsigned = false, testKey = false, generated, source, keyText, distDir = join(root, 'dist'), listsDir = join(root, 'lists') }) {
   if (!out) fail('--out is required');
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(generated)) fail(`--generated ${generated} is not a time like 2026-11-08T03:17:00Z`);
@@ -180,7 +187,7 @@ export function publish({ out, baseline, unsigned = false, testKey = false, gene
   const data = join(target, DATA_DIR);
   for (const { name, content } of files) writeFileSync(join(data, 'lists', name), content);
   writeSources(data, prepared);
-  cpSync(join(root, 'site', 'index.html'), join(target, 'index.html'));
+  copySite(target);
   writeFileSync(join(target, 'CNAME'), `${HOST}\n`);
   writeFileSync(join(data, 'version.json'), text);
   if (key) {

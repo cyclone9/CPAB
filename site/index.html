@@ -1,27 +1,85 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>CPAB list data</title>
+<meta name="color-scheme" content="dark light">
+<title>CPAB - CyClone Power Ad Blocker</title>
+<meta name="description" content="The page stays, the ads go. Free ad blocker. No data collected.">
+<link rel="canonical" href="https://cpab.cyclone9.dev/">
+<link rel="alternate" hreflang="en" href="https://cpab.cyclone9.dev/">
+<link rel="alternate" hreflang="fa" href="https://cpab.cyclone9.dev/fa/">
+<link rel="alternate" hreflang="x-default" href="https://cpab.cyclone9.dev/">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<div class="wrap">
+<header class="top">
+<a href="fa/" hreflang="fa" lang="fa">فارسی</a>
+</header>
 <main>
-<h1>CPAB list data</h1>
-<p>This address serves the list data of CPAB, a browser extension, for the extension's updates. The extension doesn't use it yet. The website comes later.</p>
-<ul>
-<li>Source code: <a href="https://github.com/cyclone9/CPAB">https://github.com/cyclone9/CPAB</a></li>
-<li>The lists, with their sources and licences: <a href="https://github.com/cyclone9/CPAB-Lists">https://github.com/cyclone9/CPAB-Lists</a></li>
-</ul>
-<section lang="fa" dir="rtl">
-<p>این نشانی داده‌های فهرست‌های افزونهٔ تبلیغ‌شکن را برای به‌روزرسانی افزونه منتشر می‌کند. افزونه هنوز از آن‌ها استفاده نمی‌کند. وب‌سایت بعداً می‌آید.</p>
-<ul>
-<li>کد منبع: <bdi dir="ltr"><a href="https://github.com/cyclone9/CPAB">https://github.com/cyclone9/CPAB</a></bdi></li>
-<li>فهرست‌ها، همراه با منبع و مجوزشان: <bdi dir="ltr"><a href="https://github.com/cyclone9/CPAB-Lists">https://github.com/cyclone9/CPAB-Lists</a></bdi></li>
-</ul>
+<section class="hero">
+<h1>
+<picture>
+<source srcset="assets/logo/cpab-lockup-on-light.svg" media="(prefers-color-scheme: light)">
+<img src="assets/logo/cpab-lockup-on-dark.svg" alt="CPAB - CyClone Power Ad Blocker" width="280" height="61">
+</picture>
+</h1>
+<p class="tagline">The page stays, the ads go.</p>
+<p class="motto">Free ad blocker. No data collected.</p>
 </section>
+
+<p class="status">CPAB is a browser extension in development. There is no public release yet.</p>
+
+<h2>What it does</h2>
+<ul>
+<li><strong>Ads.</strong> Blocks ads and the ad networks behind them, on international and Iranian sites, using public filter lists.</li>
+<li><strong>Trackers.</strong> Blocks trackers that follow you from site to site.</li>
+<li><strong>Popups.</strong> Closes ad tabs that open by themselves, and hides pop-ups and overlays inside pages.</li>
+<li><strong>Widgets.</strong> Hides chat bubbles, social media and share buttons, and other widgets inside pages.</li>
+<li><strong>Harmful sites.</strong> Shows a warning before a site on a harmful-sites list opens. You can go back or continue once.</li>
+<li><strong>Adult sites.</strong> Can block adult sites too. That option is off until you turn it on.</li>
+<li><strong>Data-leak notice.</strong> Says in the toolbar popup when the site you're on is listed in a known data breach.</li>
+<li><strong>Hide part of the page.</strong> Pick something on a page and CPAB hides it on that site from then on.</li>
+<li><strong>My rules.</strong> Add your own rules in Settings, one per line.</li>
+<li><strong>Pause on this site.</strong> Two clicks from the toolbar button. Harmful-site warnings and adult-site blocking stay on.</li>
+</ul>
+<p class="note">It doesn't catch every ad or every harmful site. Lists miss some, and sites change.</p>
+
+<h2>Privacy</h2>
+<ul>
+<li>Nothing about your browsing leaves the browser. Your settings and every check stay on your device.</li>
+<li>No account, no analytics, no telemetry.</li>
+<li>The only request CPAB makes on its own is the daily list data from this site: a plain download, signed so the extension can check it, with no cookies and nothing that identifies you. The Daily list updates switch in Settings turns it off.</li>
+<li>Report this site, in the toolbar popup, opens a public issue on GitHub only after you press it and see the exact text it sends.</li>
+</ul>
+
+<h2>Status</h2>
+<ul>
+<li>In development, and tested in Chrome. Other Chromium-based browsers should work but are not tested.</li>
+<li>Firefox is not supported yet.</li>
+<li>There is no public release yet, so there is nothing to download here.</li>
+</ul>
+
+<h2>Source and lists</h2>
+<ul>
+<li>Source code: <a href="https://github.com/cyclone9/CPAB">github.com/cyclone9/CPAB</a></li>
+<li>The filter lists, with each one's source, licence and credit: <a href="https://github.com/cyclone9/CPAB-Lists">github.com/cyclone9/CPAB-Lists</a></li>
+</ul>
+
+<h2>Licence</h2>
+<p>CPAB's code is free software under <code>GPL-3.0-or-later</code>. Each filter list keeps its own licence, and the credits are on CPAB-Lists. It gives no trademark rights in the names CPAB, CyClone Power Ad Blocker, CyClone or <bdi lang="fa" dir="rtl">تبلیغ‌شکن</bdi>. The logos are copyright CyClone, all rights reserved.</p>
+
+<h2>List data</h2>
+<p>This site also serves the list data the extension downloads, under <a href="data/v1/version.json"><code>/data/v1/</code></a>: the converted lists and a signed <code>version.json</code> that names each file.</p>
 </main>
+
+<footer>
+<p>Part of the CyClone family: <a href="https://cyclone9.dev/cpab">cyclone9.dev/cpab</a></p>
+</footer>
+</div>
 </body>
 </html>
